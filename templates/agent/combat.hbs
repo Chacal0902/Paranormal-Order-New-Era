@@ -1,0 +1,47 @@
+<section class="tab opd-tab-body opd-combat-tab {{tab.cssClass}}" data-group="primary" data-tab="combat">
+	<div class="opd-defense-row">
+		<div class="opd-big-stat"><span class="v">{{opd.defense.value}}</span><span class="l">{{localize "op.defense"}}</span></div>
+		<div class="opd-big-stat"><span class="v">{{opd.defense.dodge}}</span><span class="l">{{localize "OPD.dodge"}}</span><small>{{localize "OPD.dodgeHint"}}</small></div>
+		<div class="opd-big-stat"><span class="v">+{{opd.defense.block}}</span><span class="l">{{localize "OPD.block"}}</span><small>{{localize "OPD.blockHint"}}</small></div>
+		<div class="opd-big-stat"><span class="v">{{opd.speed}}m</span><span class="l">{{localize "OPD.speed"}}</span></div>
+	</div>
+
+	<h3 class="opd-section-title"><i class="fas fa-gun"></i> {{localize "TYPES.Item.armament"}}</h3>
+	<div class="opd-weapons">
+		{{#each opdWeapons as |w|}}
+			<div class="opd-weapon item" data-item-id="{{w.id}}" data-document-class="Item">
+				<img src="{{w.img}}" alt="" data-action="viewDoc" />
+				<div class="opd-weapon-main">
+					<a class="name" data-action="viewDoc">{{w.name}}</a>
+					<div class="tags">
+						{{#if w.damage}}<span class="tag dmg"><i class="fas fa-burst"></i> {{w.damage}}</span>{{/if}}
+						{{#if w.critical}}<span class="tag"><i class="fas fa-crosshairs"></i> {{w.critical}}</span>{{/if}}
+						<span class="tag">{{localize "OPD.cat"}} {{w.categoryRoman}}</span>
+					</div>
+				</div>
+				<div class="opd-weapon-actions">
+					{{#if w.canAttack}}<a class="opd-btn red" data-action="opdAttack"><i class="fas fa-dice-d20"></i> {{localize "OPD.attack"}}</a>{{/if}}
+					<a class="opd-btn" data-action="onRoll" data-roll-type="item"><i class="fas fa-comment"></i> {{localize "OPD.card"}}</a>
+				</div>
+			</div>
+		{{else}}
+			<p class="opd-empty">{{localize "OPD.noWeapons"}}</p>
+		{{/each}}
+	</div>
+
+	<h3 class="opd-section-title"><i class="fas fa-skull-crossbones"></i> {{localize "OPD.conditions"}} <span class="count">{{localize "OPD.conditionsHint"}}</span></h3>
+	<div class="opd-condition-board">
+		{{#each opdConditionGroups as |g|}}
+			<div class="opd-cond-group">
+				<h4>{{g.label}}</h4>
+				<div class="chips">
+					{{#each g.items as |c|}}
+						<a class="opd-cond-chip {{g.key}} {{#if c.active}}active{{/if}} {{#if c.implied}}implied{{/if}}" data-action="opdToggleCondition" data-condition="{{c.id}}" data-tooltip="{{c.text}}">
+							<img src="{{c.icon}}" alt="" />{{c.label}}
+						</a>
+					{{/each}}
+				</div>
+			</div>
+		{{/each}}
+	</div>
+</section>

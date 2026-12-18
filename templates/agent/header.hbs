@@ -1,0 +1,102 @@
+<header class="opd-header">
+	<div class="opd-header-grid">
+		<div class="opd-portrait">
+			<img src="{{opd.img}}" data-edit="img" data-action="onEditImage" alt="{{opd.name}}" />
+			<span class="opd-stamp">{{localize "OPD.confidential"}}</span>
+			{{#if opd.flags.dying}}<span class="opd-portrait-alert dying">{{localize "OPD.cond.dying"}}</span>{{/if}}
+			{{#if opd.flags.maddening}}<span class="opd-portrait-alert mad">{{localize "OPD.cond.maddening"}}</span>{{/if}}
+		</div>
+
+		<div class="opd-identity">
+			<div class="opd-file-tag">{{localize "OPD.fileTag"}}</div>
+			<input class="opd-name" name="name" type="text" value="{{opd.name}}" placeholder="{{localize 'op.agentNamePlaceholder'}}" />
+			<div class="opd-details">
+				{{#each opdDetails as |d|}}
+					{{#if d.item}}
+						<span class="opd-pill item" data-item-id="{{d.item.id}}" data-document-class="Item">
+							<img src="{{d.item.img}}" alt="" />
+							<a data-action="viewDoc">{{d.item.name}}</a>
+							<a class="opd-pill-x" data-action="deleteDoc" title="{{localize 'op.delete'}}"><i class="fas fa-xmark"></i></a>
+						</span>
+					{{else}}
+						<a class="opd-pill empty" data-action="findItem" data-reference="{{d.type}}"><i class="fas fa-plus"></i> {{d.label}}</a>
+					{{/if}}
+				{{/each}}
+			</div>
+
+			<div class="opd-resources">
+				{{#each opd.resources as |r|}}
+					<div class="opd-res opd-res-{{r.key}} {{#if r.low}}low{{/if}} {{#if r.empty}}empty{{/if}}" style="--pct: {{r.pct}}%">
+						<div class="opd-res-top">
+							<span class="opd-res-label">{{r.short}}</span>
+							<span class="opd-res-values">
+								<input type="number" name="system.{{r.key}}.value" value="{{r.value}}" />
+								<span class="sep">/</span>
+								<input type="number" name="system.{{r.key}}.max" value="{{r.max}}" {{#if @root.system.isDerivatedCalcsActive}}disabled{{/if}} />
+							</span>
+						</div>
+						<div class="opd-res-bar"><div class="fill"></div></div>
+						<div class="opd-res-buttons">
+							<a data-action="opdAdjust" data-key="{{r.key}}" data-delta="-1" title="{{localize 'OPD.adjustHint'}}">−</a>
+							<a data-action="opdAdjust" data-key="{{r.key}}" data-delta="1" title="{{localize 'OPD.adjustHint'}}">+</a>
+						</div>
+					</div>
+				{{/each}}
+			</div>
+			<div class="opd-effort" title="{{localize 'OPD.effortHint'}}">
+				<i class="fas fa-bolt"></i>
+				{{localize "OPD.effortLimit" key=opd.effort.key}}: <strong>{{opd.effort.left}}</strong>/{{opd.effort.perRound}}
+				<span class="opd-effort-bar" style="--pct: {{opd.effort.pctSpent}}%"></span>
+				<a data-action="opdResetRound" title="{{localize 'OPD.resetRound'}}"><i class="fas fa-rotate-left"></i></a>
+			</div>
+		</div>
+
+		<div class="opd-progress">
+			{{#if isSurvivor}}
+				<div class="opd-nex-ring" style="--pct: {{opd.progress.nexPct}}%">
+					<label>{{localize "op.stage"}}</label>
+					<input type="number" name="system.stage.value" value="{{opd.progress.stage}}" min="1" max="5" />
+				</div>
+			{{else}}
+				<div class="opd-nex-ring" style="--pct: {{opd.progress.nexPct}}%">
+					<label>NEX</label>
+					<input type="number" name="system.NEX.value" value="{{opd.progress.nex}}" min="0" max="99" />
+					<span class="pct">%</span>
+				</div>
+				{{#if progressRuleIsNivel}}
+					<div class="opd-mini-field"><label>{{localize "op.nivel"}}</label><input type="number" name="system.nivel.value" value="{{opd.progress.nivel}}" min="1" max="20" /></div>
+				{{/if}}
+			{{/if}}
+			<div class="opd-header-actions">
+				<a data-action="opdRest" title="{{localize 'OPD.interlude.title'}}"><i class="fas fa-mug-hot"></i></a>
+				<a data-action="opdHurt" title="{{localize 'OPD.hurt.title'}}"><i class="fas fa-heart-crack"></i></a>
+				<a data-action="opdConditions" title="{{localize 'OPD.conditions'}}"><i class="fas fa-skull-crossbones"></i></a>
+			</div>
+		</div>
+	</div>
+
+	<div class="opd-stats">
+		<div class="opd-stat" title="{{localize 'op.defense'}}"><i class="fas fa-shield-halved"></i><span class="v">{{opd.defense.value}}</span><span class="l">{{localize "op.defense"}}</span></div>
+		<div class="opd-stat" title="{{localize 'OPD.dodgeHint'}}"><i class="fas fa-person-running"></i><span class="v">{{opd.defense.dodge}}</span><span class="l">{{localize "OPD.dodge"}}</span></div>
+		<div class="opd-stat"><i class="fas fa-shoe-prints"></i><span class="v">{{opd.speed}}m</span><span class="l">{{localize "OPD.speed"}}</span></div>
+		<div class="opd-stat"><i class="fas fa-book-skull"></i><span class="v">{{opd.ritualDT}}</span><span class="l">{{localize "OPD.ritualDT"}}</span></div>
+		<div class="opd-stat {{#if opd.load.over}}warn{{/if}}"><i class="fas fa-weight-hanging"></i><span class="v">{{opd.load.value}}/{{opd.load.max}}</span><span class="l">{{localize "OPD.load"}}</span></div>
+	</div>
+
+	{{#if (or opd.sustained opd.bonusDice.exercise opd.bonusDice.read)}}
+		<div class="opd-banks">
+			{{#if opd.sustained}}<a class="opd-bank sus" data-action="opdSustainEnd" data-tooltip="{{localize 'OPD.sustainEndBtn'}}"><i class="fas fa-infinity"></i> {{opd.sustained.name}} <small>1 {{opd.costKey}}/turno</small></a>{{/if}}
+			{{#if opd.bonusDice.exercise}}<a class="opd-bank" data-action="opdUseBonus" data-kind="exercise" data-tooltip="{{localize 'OPD.bonusHint.exercise'}}"><i class="fas fa-dumbbell"></i> +1d6 ×{{opd.bonusDice.exercise}}</a>{{/if}}
+			{{#if opd.bonusDice.read}}<a class="opd-bank" data-action="opdUseBonus" data-kind="read" data-tooltip="{{localize 'OPD.bonusHint.read'}}"><i class="fas fa-book-open"></i> +1d6 ×{{opd.bonusDice.read}}</a>{{/if}}
+		</div>
+	{{/if}}
+	{{#if opd.conditions.length}}
+		<div class="opd-condition-strip">
+			{{#each opd.conditions as |c|}}
+				<a class="opd-cond-chip {{c.group}} {{#if c.implied}}implied{{/if}}" {{#unless c.implied}}data-action="opdToggleCondition" data-condition="{{c.id}}"{{/unless}} data-tooltip="{{c.text}}">
+					<img src="{{c.icon}}" alt="" />{{c.label}}
+				</a>
+			{{/each}}
+		</div>
+	{{/if}}
+</header>

@@ -1,0 +1,54 @@
+<section class="tab opd-tab-body opd-rituals-tab {{tab.cssClass}}" data-group="primary" data-tab="rituals">
+	<div class="opd-ritual-head">
+		<div class="opd-big-stat"><span class="v">{{opd.ritualDT}}</span><span class="l">{{localize "OPD.ritualDT"}}</span></div>
+		<div class="opd-big-stat"><span class="v">{{opd.ritualCount}}</span><span class="l">{{localize "OPD.known"}}</span></div>
+		<div class="opd-big-stat"><span class="v">{{opd.effort.left}}</span><span class="l">{{localize "OPD.effortLeft" key=opd.costKey}}</span></div>
+		<div class="opd-ritual-tools">
+			<a class="opd-btn red" data-action="opdGrimoire"><i class="fas fa-book-skull"></i> {{localize "OPD.grimoire.open"}}</a>
+			<a class="opd-add" data-action="createDoc" data-document-class="Item" data-type="ritual" data-system.circle="1"><i class="fas fa-plus"></i> {{localize "OPD.addBlank"}}</a>
+			<label class="opd-affinity" data-tooltip="{{localize 'OPD.affinityHint'}}">{{localize "OPD.affinity"}}
+				<select name="flags.op-dossie.affinity"><option value="">—</option>{{#each opdElements as |e|}}<option value="{{e.key}}" {{#if e.selected}}selected{{/if}}>{{e.label}}</option>{{/each}}</select>
+			</label>
+		</div>
+	</div>
+	{{#if opd.sustained}}<div class="opd-sustain-bar"><i class="fas fa-infinity"></i> {{localize "OPD.sustaining" name=opd.sustained.name}} <a class="opd-btn" data-action="opdSustainEnd"><i class="fas fa-hand"></i> {{localize "OPD.sustainEndBtn"}}</a></div>{{/if}}
+	{{#each opd.rituals as |circle|}}
+		<div class="opd-circle-group">
+			<h3 class="opd-section-title opd-circle-title"><span class="opd-circle-num">{{circle.circle}}º</span> {{localize "OPD.circleWord"}} <span class="opd-cost">{{circle.cost}} <small>{{@root.opd.costKey}}</small></span></h3>
+			<ol class="opd-card-list">
+				{{#each circle.items as |r|}}
+					<li class="opd-card opd-ritual item el-{{r.element}} {{#if r.isSustaining}}sustaining{{/if}}" data-item-id="{{r.id}}" data-document-class="Item" data-drag="true">
+						<div class="opd-card-row">
+							<span class="opd-element-mark" data-tooltip="{{r.elementLabel}}"></span>
+							<img src="{{r.img}}" alt="" />
+							<div class="opd-card-main">
+								<a class="name item-toggle">{{r.name}}</a>
+								<div class="meta">
+									{{#if r.elementLabel}}<span class="tag el">{{r.elementLabel}}</span>{{/if}}
+									{{#if r.execution}}<span class="tag"><i class="fas fa-hourglass-half"></i> {{r.execution}}</span>{{/if}}
+									{{#if r.range}}<span class="tag"><i class="fas fa-ruler"></i> {{r.range}}</span>{{/if}}
+									{{#if r.duration}}<span class="tag"><i class="fas fa-clock"></i> {{r.duration}}</span>{{/if}}
+									{{#if r.resistance}}<span class="tag"><i class="fas fa-shield"></i> {{r.resistance}}</span>{{/if}}
+									{{#if r.hasStudent}}<span class="tag form">{{localize "OPD.form.student"}}</span>{{/if}}
+									{{#if r.hasTrue}}<span class="tag form">{{localize "OPD.form.true"}}</span>{{/if}}
+									{{#if r.sustained}}<span class="tag sus"><i class="fas fa-infinity"></i> {{localize "OPD.sustainedTag"}}</span>{{/if}}
+									{{#if r.book}}<span class="tag muted"><i class="fas fa-book"></i> {{r.book}}</span>{{/if}}
+								</div>
+							</div>
+							<a class="opd-btn red" data-action="opdCastRitual"><i class="fas fa-wand-sparkles"></i> {{localize "OPD.cast"}}</a>
+							<a class="ctl" data-action="viewDoc"><i class="fas fa-pen"></i></a>
+							<a class="ctl danger" data-action="deleteDoc"><i class="fas fa-trash"></i></a>
+						</div>
+						{{#if r.expanded}}<div class="opd-item-desc">{{{r.description}}}</div>{{/if}}
+					</li>
+				{{/each}}
+			</ol>
+		</div>
+	{{else}}
+		<p class="opd-empty">{{localize "OPD.noRituals"}}</p>
+	{{/each}}
+	{{#if opd.otherRituals.length}}
+		<h4 class="opd-sub-title">{{localize "OPD.otherRituals"}}</h4>
+		<ol class="opd-card-list">{{#each opd.otherRituals as |r|}}<li class="opd-card item" data-item-id="{{r.id}}" data-document-class="Item"><div class="opd-card-row"><img src="{{r.img}}" alt="" /><a class="name" data-action="viewDoc">{{r.name}}</a></div></li>{{/each}}</ol>
+	{{/if}}
+</section>

@@ -1,2 +1,38 @@
 # Paranormal-Order-New-Era
-Um módulo feito de fã para fã, sem fins lucrativos, para foundry vtt, com a função de trazer aprimoramentos visuais e mecânicos para o sistema de Ordem Paranormal 1.
+
+Um módulo feito de fã para fã, sem fins lucrativos, para Foundry VTT, com a função de trazer aprimoramentos visuais e mecânicos para o sistema de Ordem Paranormal 1.
+
+No Foundry o módulo aparece como **Ordem Paranormal: Dossiê** (id `op-dossie`). Ele funciona por cima do [sistema Ordem Paranormal](https://foundryvtt.com/packages/ordemparanormal), sem alterar os arquivos dele.
+
+## Instalação
+
+No Foundry, em **Módulos Complementares → Instalar Módulo**, cole no campo *URL do Manifesto*:
+
+```
+https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/latest/download/module.json
+```
+
+Requisitos: Foundry VTT 13 ou 14 e o sistema Ordem Paranormal 8.0 ou mais novo. Recomendado: Argon - Combat HUD (CORE).
+
+## O que traz
+
+- Ficha nova de Agente ("Dossiê") com barras de PV/SAN/PE, NEX, perícias por grau e abas organizadas.
+- Gasto automático de PE/PD em habilidades e rituais, com limite por rodada.
+- As 39 condições do livro no token, com penalidades em testes, ataques, Defesa e deslocamento.
+- Grimório com os 98 rituais do Livro de Regras e do Sobrevivendo ao Horror.
+- Bestiário com 96 ameaças dos dois livros, Presença Perturbadora e calculadora de encontro.
+- Motor de automação de efeitos (RD, imunidade, vulnerabilidade, bônus de ataque/dano/crítico, durações especiais).
+- Oficina com as modificações e maldições de itens do livro.
+- Interlúdio completo e adaptador do Argon Combat HUD feito para Ordem Paranormal.
+
+Detalhes em [GUIA.md](GUIA.md) e novidades em [CHANGELOG.md](CHANGELOG.md).
+
+## Desenvolvimento
+
+- Testes: `node --test tests/*.test.mjs`
+- Gerar os textos de idioma: `node tools/gen-lang.mjs`
+- Pacote da release: um zip `op-dossie.zip` com `module.json` na raiz, mais `scripts`, `templates`, `styles`, `lang`. Anexe o zip e o `module.json` a uma release com tag `vX.Y.Z` (v minúsculo, igual ao campo `download`).
+
+## Créditos
+
+Ordem Paranormal é criação de Rafael Lange (Cellbit), publicada pela Jambô Editora. O sistema para Foundry VTT é de SouOWendel. Este módulo não é oficial e não contém o texto dos livros, só números, nomes e referências de página; consulte os livros para as descrições.

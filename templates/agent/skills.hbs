@@ -1,0 +1,46 @@
+<section class="tab opd-tab-body opd-skills-tab {{tab.cssClass}}" data-group="primary" data-tab="skills">
+	<div class="opd-two-col">
+		<div class="opd-attr-panel">
+			<h3 class="opd-section-title">{{localize "OPD.attributes"}}</h3>
+			<div class="opd-attr-circle">
+				<svg viewBox="0 0 100 100" class="opd-sigil" aria-hidden="true">
+					<circle cx="50" cy="50" r="46" />
+					<circle cx="50" cy="50" r="38" class="inner" />
+					<polygon points="{{opdPolygon}}" />
+				</svg>
+				{{#each opd.attributes as |a|}}
+					<div class="opd-attr" style="left: {{a.x}}%; top: {{a.y}}%" data-key="{{a.key}}">
+						<input type="number" name="system.attributes.{{a.key}}.value" value="{{a.value}}" min="0" />
+						<a class="opd-attr-label" data-action="onRollAttributeTest" data-tooltip="{{a.label}}">{{a.abbr}}</a>
+					</div>
+				{{/each}}
+			</div>
+			<p class="opd-hint">{{localize "OPD.attrHint"}}</p>
+		</div>
+
+		<div class="opd-skill-panel">
+			<div class="opd-section-head">
+				<h3 class="opd-section-title">{{localize "op.tab.skills"}} <span class="count">{{opd.trainedCount}} {{localize "OPD.trained"}}</span></h3>
+				<a class="opd-filter" data-action="opdFilterSkills"><i class="fas fa-filter"></i> {{localize "OPD.onlyTrained"}}</a>
+			</div>
+			<ol class="opd-skill-list">
+				{{#each opd.skills as |s|}}
+					<li class="opd-skill degree-{{s.degree}} {{#if s.trained}}is-trained{{/if}}" data-key="{{s.key}}">
+						<select class="opd-degree" name="system.skills.{{s.key}}.degree.label" data-tooltip="{{s.degreeLabel}}">
+							{{#each @root.opdDegrees as |d|}}<option value="{{d.key}}" {{#if (eq d.key s.degree)}}selected{{/if}}>{{d.short}}</option>{{/each}}
+						</select>
+						{{#if s.isFree}}
+							<span class="opd-free-wrap"><input class="opd-skill-name free" type="text" name="system.skills.freeSkill.name" value="{{s.name}}" placeholder="{{localize 'op.skill.freeSkill'}}" /><a class="opd-skill-roll" data-action="onRollSkillCheck"><i class="fas fa-dice-d20"></i></a></span>
+						{{else}}
+							<a class="opd-skill-name" data-action="onRollSkillCheck">{{s.label}}{{#if s.needsTraining}}<sup>*</sup>{{/if}}{{#if s.load}}<sup>+</sup>{{/if}}</a>
+						{{/if}}
+						<span class="opd-skill-attr" data-tooltip="{{localize 'OPD.diceHint'}}">{{s.attrAbbr}}<small>{{s.attrDice}}d</small></span>
+						<span class="opd-skill-total">{{s.totalSigned}}</span>
+						<input class="opd-skill-mod" type="number" name="system.skills.{{s.key}}.mod" value="{{s.mod}}" placeholder="0" data-tooltip="{{localize 'OPD.modHint'}}" />
+					</li>
+				{{/each}}
+			</ol>
+			<p class="opd-hint">{{localize "OPD.skillLegend"}}</p>
+		</div>
+	</div>
+</section>

@@ -1,0 +1,102 @@
+# Ordem Paranormal: Dossiê — Guia (v0.3.0)
+
+Módulo de melhorias para o sistema **Ordem Paranormal** (de SouOWendel) no Foundry VTT.
+Funciona por cima do sistema, sem alterar os arquivos dele. Requer Foundry 13 ou 14 e o sistema 8.0+.
+
+## O que vem nesta versão
+
+### Ficha nova de Agente ("Dossiê")
+- Cabeçalho de arquivo da Ordem: retrato com carimbo, nome, Origem/Classe/Trilha (clique para abrir; vazio abre o compêndio).
+- Barras de PV, SAN e PE (ou PD na regra sem Sanidade) com botões − e + ao passar o mouse (Shift = de 5 em 5).
+- Anel de NEX, limite de PE por rodada (quanto ainda dá para gastar), Defesa, Esquiva, Deslocamento, DT de ritual e Carga sempre à vista.
+- Aba **Agente**: os 5 atributos no círculo (clique na sigla para testar) e as perícias em duas colunas com cor por grau (T, V, E), atributo e quantidade de d20, total e modificador. Filtro "Só treinadas".
+- Aba **Combate**: Defesa, Esquiva, Bloqueio, armas com botão Atacar e painel completo de condições.
+- Aba **Habilidades**: poderes agrupados (classe, trilha, origem, gerais, paranormais) com custo e botão Usar.
+- Aba **Rituais**: agrupados por círculo, com a cor do elemento (Sangue, Morte, Conhecimento, Energia, Medo) e botão Conjurar.
+- Aba **Inventário**: barra de carga, patente, limites por categoria, quantidade e equipado direto na lista.
+- Abas Dossiê (biografia) e Efeitos continuam as do sistema.
+- A ficha do sistema continua disponível: troque no botão de configurar ficha do ator.
+
+### Grimório e rituais dos livros (novo na 0.2)
+- Botão **Grimório** na aba Rituais: 98 rituais do Livro de Regras e do Sobrevivendo ao Horror, com busca por nome, círculo e elemento. Marque e clique em "Adicionar à ficha": o ritual entra com círculo, elemento, execução, alcance, alvo, duração, resistência, formas e a página do livro. O efeito em si não vem junto (é texto do livro): copie do livro para a descrição se quiser.
+- **Conjurar** usa os custos exatos do livro (ex.: Zerar Entropia Verdadeiro +11 PE). Para ocultistas, bloqueia formas que exigem um círculo acima do NEX (2º em 25%, 3º em 55%, 4º em 85%) ou afinidade que o agente não tem.
+- **Condição de conjuração**: proteção leve marca "ruim" (Vontade DT 15 + custo) e pesada marca "terrível" (DT 20 + custo); o card traz o botão de rolar Vontade.
+- **Sustentados**: ao conjurar, o ritual fica marcado; no início de cada turno aparece Manter (1 PE) ou Encerrar.
+- **Afinidade**: escolha o elemento na aba Rituais. Com um alvo marcado, o card avisa se o elemento do ritual oprime o da criatura (−2d20 na resistência) ou é o mesmo (+2d20).
+
+### Bestiário dos livros (novo na 0.3)
+- **96 ameaças** do Livro de Regras (65) e do Sobrevivendo ao Horror (31): 62 criaturas paranormais, 21 pessoas (cultistas, agentes, policiais etc.), 13 animais, incluindo os chefes de VD 400.
+- Botão **Bestiário** no diretório de Atores (só mestre) ou `api.bestiary()`. Filtros por nome, elemento, tipo e livro.
+- Cada ficha vem pronta no tipo Ameaça do sistema: VD, tamanho (e token no tamanho certo), elementos, Defesa, PV, atributos, Percepção, Iniciativa, Fortitude/Reflexos/Vontade, perícias extras, deslocamento, resistências, imunidades e vulnerabilidades por tipo de dano, sentidos (faro, visão no escuro, percepção às cegas, incorpóreo, cura acelerada), Presença Perturbadora e o enigma do medo.
+- Ataques viram armas da ficha com teste, dano, tipo, crítico, número de ataques e dano extra (ex.: +1d6 Sangue). Habilidades e ações viram itens de habilidade com nome e execução. O texto das habilidades não vem (é do livro): a ficha mostra a página para consultar.
+- Os dados de teste seguem o livro mesmo quando não batem com o atributo (ex.: Percepção 3d20+5 com Presença 2).
+- **Importar**, **Colocar na cena** (cria o ator e os tokens no centro da tela) ou **Gerar compêndio** (pacote "Bestiário (Dossiê)" no mundo).
+- **Calculadora de encontro**: informe os NEX do grupo e marque as ameaças. Mostra a soma de VD contra a soma de NEX e a dificuldade (fácil, equilibrado, difícil, mortal).
+
+### Presença Perturbadora e painel de ameaça (novo na 0.3)
+- Na ficha de Ameaça aparece um painel com VD, elementos, página do livro, chefe, perícias extras clicáveis, deslocamentos especiais e condições a que é imune.
+- Botão **Presença**: manda no chat o card com a DT, o botão de Vontade para cada jogador e o botão de aplicar o dano mental (em SAN, ou em PD na regra sem Sanidade), respeitando "imune com NEX X%".
+- Opcional: postar a Presença automaticamente ao começar o combate.
+
+### Motor de automação no lugar do MidiQOL e do DAE (novo na 0.3)
+O MidiQOL e o DAE só ativam em mundos de D&D 5e (o próprio manifesto deles trava o sistema), então eles não carregam num mundo de Ordem Paranormal. O Dossiê traz o equivalente, feito para as regras de OP:
+- **Chaves de efeito** (128) para usar em Efeitos Ativos, todas com o prefixo `flags.op-dossie.`. A janela de efeito mostra a lista ao digitar a chave. Exemplos:
+  - `dice.all`, `dice.<perícia>`, `dice.attr.<atributo>`: +/− d20 nos testes.
+  - `bonus.all`, `bonus.<perícia>`: bônus fixo.
+  - `attack.bonus`, `attack.dice`, `attack.melee`, `attack.ranged`: ataques.
+  - `damage.bonus`, `damage.dice`, `damage.formula` (ex.: `1d6[blood]`): dano extra.
+  - `crit.margin`, `crit.mult`: margem e multiplicador de crítico.
+  - `rd.all`, `rd.physical`, `rd.<tipo>`; `immune.<tipo>`; `vulnerable.<tipo>`: resistência a dano, inclusive para Agentes (o sistema não tem).
+  - `cost.ritual`, `cost.ability`, `dt.ritual`, `defense`, `speed`, `pv`, `san`, `pe`, `peLimit`.
+- **Proteção pesada** dá RD 2 a balístico, corte, impacto e perfuração automaticamente.
+- **Dano recebido**: imunidade zera, vulnerabilidade dobra, RD dos efeitos soma à do sistema; o chat avisa o que aconteceu.
+- **Ataques**: bônus, dados e crítico dos efeitos e das modificações entram na rolagem; a penalidade das condições agora também vale nos ataques; condição aplicada ao acertar (ex.: maldições).
+- **Durações especiais** (caixas na janela do efeito): início do turno, fim do turno, fim da rodada, fim do combate, próximo teste, próximo ataque, próximo dano, ao sofrer dano, no interlúdio.
+- Se um dia o DAE carregar no mundo, as chaves também aparecem no autocompletar dele.
+
+### Oficina: modificações e maldições (novo na 0.3)
+- Botão da chave inglesa no inventário (e no cabeçalho da ficha do item).
+- 19 modificações do livro (armas corpo a corpo, armas de fogo, munição e proteções) e 33 maldições (armas, proteções e acessórios, por elemento).
+- Ao aplicar, a categoria sobe sozinha (+1 por modificação/maldição) e os efeitos viram automação: bônus de ataque e dano, margem e multiplicador de crítico (Predadora dobra a margem: 19 vira 17), dano extra de elemento, condições ao acertar, RD, Defesa, bônus de perícia e de PV/PE/SAN. Maldições com custo perguntam se você quer ativar e descontam o PE.
+
+### Argon Combat HUD com cara de Ordem Paranormal (novo na 0.3)
+Com o módulo **Argon - Combat HUD (CORE)** ativo, o Dossiê registra um HUD próprio:
+- Retrato com NEX, classe e trilha (ou VD e elemento da ameaça), PV, SAN, PE (ou PD), PE gasto na rodada e Defesa; botões de condições e Presença.
+- Gaveta com atributos, resistências e perícias para rolar.
+- Painéis por ação de OP: **Padrão, Movimento, Completa, Reação e Livre**, com marcadores que contam as ações usadas na rodada. Armas atacam com clique esquerdo e rolam dano com o direito; rituais e habilidades mostram o custo e descontam PE ao usar. Reação lembra Esquiva/Bloqueio/Contra-ataque; Movimento tem o botão de encerrar rituais sustentados.
+- Deslocamento em metros, conjuntos de armas e botão de passar o turno.
+
+### Gasto automático de PE/PD
+- **Usar** uma habilidade com custo desconta o PE/PD e manda o card do sistema.
+- **Conjurar** abre uma janela com as formas Normal, Discente e Verdadeiro. Custos: 1º círculo 1, 2º 3, 3º 6, 4º 10. O acréscimo das formas vem pré-preenchido (padrão: custo do círculo exigido) e é editável.
+- **Alquebrado** soma +1 automaticamente.
+- **Limite por rodada** (NEX/5): em combate o módulo soma o que foi gasto na rodada. Configurável: ignorar, avisar e perguntar, ou bloquear.
+
+### Condições do livro no token
+- As 39 condições de Ordem Paranormal substituem os ícones de status do Foundry (HUD do token).
+- Efeitos reais: penalidade de d20 nos testes de perícia e atributo (Abalado, Apavorado, Fraco, Debilitado, Frustrado, Esmorecido, Cego, Fascinado, Ofuscado, Surdo, Desprevenido), Defesa (Desprevenido −5, Vulnerável −2, Indefeso −10) e deslocamento (Lento, Imóvel).
+- Condições compostas incluem as outras (Fatigado = Fraco + Vulnerável; Exausto = Debilitado + Lento + Vulnerável).
+- Shift + clique numa condição da ficha evolui (Fraco → Debilitado, Abalado → Apavorado, Fatigado → Exausto).
+- O chat mostra de onde veio a penalidade (ex.: "−2d20: Abalado, Fraco").
+
+### Condições automáticas e turnos
+- PV na metade: **Machucado**. PV 0: **Morrendo**. SAN na metade: **Perturbado** (com aviso para rolar insanidade). SAN 0: **Enlouquecendo**.
+- No início do turno: contagem de Morrendo/Enlouquecendo (no 3º turno, morte ou insanidade), dano de **Em Chamas** (1d6 fogo), botão de Vigor para **Sangrando**, rolagem de **Confuso**.
+
+### Interlúdio e dano rápido
+- Botão da xícara: escolha até duas ações, a refeição (Prato Favorito, Nutritivo, Energético ou Rápido) e quantos relaxaram juntos (+1 SAN por participante). Exercitar-se e Ler guardam +1d6 na ficha (até Vigor/Intelecto), que você clica para usar.
+- Ações (Dormir, Relaxar, Alimentar-se, Exercitar-se, Ler, Revisar caso, Manutenção). Dormir recupera PV e PE; Relaxar recupera SAN. Base = limite de PE × multiplicador da condição de descanso (Precária ½, Normal ×1, Confortável ×2, Luxuosa ×3, conforme o livro; configurável).
+- Comando de chat `/interludio` para o token selecionado.
+- Botão do coração partido: dano com RD do sistema, dano mental na SAN, perda de PE ou cura.
+
+## Configurações (Configurar Mundo → Módulos)
+Ficha padrão, gasto automático, limite por rodada, condições no token, penalidades, condições automáticas, lembretes de turno, multiplicadores de descanso, automação de ataque/dano, Presença automática no início do combate, painel de ameaça e HUD do Argon.
+
+## Para macros
+`game.modules.get("op-dossie").api` tem: `spendEffort(actor, custo)`, `castRitual(actor, item)`, `useAbility(actor, item)`, `toggleCondition(actor, id)`, `hurt()`, `interlude()`, `conditionsDialog()`, `bestiary()`, `threats`, `importThreats(lista)`, `buildCompendium()`, `encounterDifficulty(somaVD, [NEX...])`, `presence(ator)`, `applyMental(fórmula)`, `workshop(item)`, `applyUpgrades(item, ids)`, `upgrades`, `effectKeys()`, `quickEffect(...)` e as regras em `rules`.
+
+## Limites conhecidos
+- Testado com Foundry simulado (Node + navegador), ainda não num Foundry real. Se der erro, abra o console (F12) e mande o texto.
+- MidiQOL e DAE não funcionam em Ordem Paranormal (são só de D&D 5e); o motor do Dossiê faz esse papel.
+- Algumas fichas do livro têm habilidades que dependem de narração (ex.: enigmas, efeitos de cena); elas entram como itens com o nome e a página, sem automação.
+- Ameaças: só Machucado/Morrendo automáticos; a Defesa delas não é alterada pelas condições.

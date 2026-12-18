@@ -1,0 +1,46 @@
+<section class="tab opd-tab-body opd-inventory-tab {{tab.cssClass}}" data-group="primary" data-tab="inventory">
+	<div class="opd-load {{#if opd.load.over}}over{{/if}}" style="--pct: {{opd.load.pct}}%">
+		<div class="opd-load-label"><i class="fas fa-weight-hanging"></i> {{localize "OPD.load"}} <strong>{{opd.load.value}} / {{opd.load.max}}</strong>{{#if opd.load.over}} · {{localize "OPD.overload"}}{{/if}}</div>
+		<div class="opd-load-bar"><div class="fill"></div></div>
+	</div>
+	<div class="opd-patent">
+		<div class="opd-patent-name"><i class="fas fa-medal"></i> {{#if opd.patent.name}}{{opd.patent.name}}{{else}}{{localize "op.patent"}}{{/if}}</div>
+		<label>{{localize "op.prestigePoints"}} <input type="number" name="system.patent.prestigePoints" value="{{opd.patent.points}}" /></label>
+		{{#if opd.patent.credit}}<span class="credit">{{localize "OPD.credit"}}: {{opd.patent.credit}}</span>{{/if}}
+		<div class="opd-limits">
+			{{#each opd.itemLimits as |l|}}<span class="opd-limit cat-{{l.cat}} {{#if l.over}}over{{/if}}">{{l.cat}} <b>{{l.used}}</b>{{#if l.max includeZero=true}}/{{l.max}}{{/if}}</span>{{/each}}
+		</div>
+	</div>
+
+	{{#each opd.inventory as |group|}}
+		<div class="opd-item-group">
+			<div class="opd-group-head">
+				<h3 class="opd-section-title"><i class="fas {{group.icon}}"></i> {{group.label}} <span class="count">{{group.items.length}}</span></h3>
+				<a class="opd-add" data-action="createDoc" data-document-class="Item" data-type="{{group.type}}"><i class="fas fa-plus"></i> {{localize "OPD.add"}}</a>
+			</div>
+			<ol class="opd-item-list">
+				{{#each group.items as |it|}}
+					<li class="opd-item item {{#unless it.equipped}}unequipped{{/unless}}" data-item-id="{{it.id}}" data-document-class="Item" data-drag="true">
+						<div class="opd-item-row">
+							<img src="{{it.img}}" alt="" data-action="onRoll" data-roll-type="item" data-tooltip="{{localize 'OPD.sendCard'}}" />
+							<a class="name item-toggle">{{it.name}}</a>
+							{{#if it.damage}}<span class="tag dmg">{{it.damage}}</span>{{/if}}
+							{{#if it.defense}}<span class="tag def">+{{it.defense}} {{localize "OPD.def"}}</span>{{/if}}
+							<span class="tag cat">{{it.categoryRoman}}</span>
+							<span class="tag">{{it.weight}} {{localize "OPD.spaceAbbr"}}</span>
+							<input class="qty" type="number" min="0" value="{{it.quantity}}" data-name="system.quantity" data-tooltip="{{localize 'OPD.quantity'}}" />
+ 							{{#if it.upgrades}}<span class="tag up" data-tooltip="{{localize 'OPD.workshop.applied'}}"><i class="fas fa-screwdriver-wrench"></i> {{it.upgrades}}</span>{{/if}}
+							<a class="ctl" data-action="opdWorkshop" data-tooltip="{{localize 'OPD.workshop.open'}}"><i class="fas fa-screwdriver-wrench"></i></a>
+							<a class="ctl" data-action="onMarkItem" data-tooltip="{{localize 'OPD.equipped'}}"><i class="{{#if it.equipped}}fas{{else}}far{{/if}} fa-circle-check"></i></a>
+							<a class="ctl" data-action="viewDoc"><i class="fas fa-pen"></i></a>
+							<a class="ctl danger" data-action="deleteDoc"><i class="fas fa-trash"></i></a>
+						</div>
+						{{#if it.expanded}}<div class="opd-item-desc">{{{it.description}}}</div>{{/if}}
+					</li>
+				{{else}}
+					<li class="opd-empty">{{localize "OPD.emptyGroup"}}</li>
+				{{/each}}
+			</ol>
+		</div>
+	{{/each}}
+</section>
