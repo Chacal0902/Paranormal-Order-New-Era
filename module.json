@@ -1,8 +1,8 @@
 {
   "id": "op-dossie",
   "title": "Ordem Paranormal: Dossiê",
-  "description": "Módulo de melhorias para o sistema Ordem Paranormal: ficha de Agente nova, criação de agentes e ameaças no estilo do C.R.I.S., Escudo do Mestre, Quadro Investigativo sincronizado, suplemento Terror Medieval, gasto automático de PE/PD, condições, rituais e bestiário dos livros, automação de efeitos e dano, Oficina e HUD do Argon.",
-  "version": "0.4.0",
+  "description": "Módulo de melhorias para o sistema Ordem Paranormal: ficha de Agente nova, criação de agentes e ameaças no estilo do C.R.I.S., Escudo do Mestre, Quadro Investigativo sincronizado, suplemento Terror Medieval, gasto automático de PE/PD, condições, rituais e bestiário dos livros, fluxo de automação completo no estilo MidiQOL/DAE (ataque, dano, testes de resistência, áreas, efeitos nos alvos, desfazer), Oficina e HUD do Argon.",
+  "version": "0.5.0",
   "authors": [
     {
       "name": "Renan"
@@ -56,7 +56,8 @@
   ],
   "styles": [
     "styles/op-dossie.css",
-    "styles/op-dossie-v04.css"
+    "styles/op-dossie-v04.css",
+    "styles/op-dossie-v05.css"
   ],
   "languages": [
     {
@@ -72,7 +73,7 @@
   ],
   "url": "https://github.com/Chacal0902/Paranormal-Order-New-Era",
   "manifest": "https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/latest/download/module.json",
-  "download": "https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/download/v0.4.0/op-dossie.zip",
+  "download": "https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/download/v0.5.0/op-dossie.zip",
   "bugs": "https://github.com/Chacal0902/Paranormal-Order-New-Era/issues",
   "socket": true
 }

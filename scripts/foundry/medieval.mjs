@@ -551,6 +551,8 @@ export async function arsenal(actor = canvas?.tokens?.controlled?.[0]?.actor ?? 
 
 export async function createCatalogItems(datas, actor = null) {
 	if (!datas.length) return [];
+	// Outros módulos (ex.: o acervo de artes do Terror Medieval) podem trocar a imagem aqui.
+	for (const d of datas) Hooks.callAll("opDossie.itemData", d);
 	if (actor) {
 		if (!actor.isOwner) return ui.notifications.warn(T("OPD.notOwner"));
 		return actor.createEmbeddedDocuments("Item", datas);

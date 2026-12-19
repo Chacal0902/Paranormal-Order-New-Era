@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026-12-19) — fluxo de automação completo (o "MidiQOL/DAE" de Ordem Paranormal)
+- Ataque que acerta rola o dano sozinho (crítico com o multiplicador da arma; rajadas, um dano por acerto). Se o alvo tem reação (Esquiva/Bloqueio/Contra-ataque), espera a resposta antes de rolar.
+- O mestre ativo aplica o dano sozinho com RD, Bloqueio, imunidade, vulnerabilidade e PV temporários, e manda um card com Desfazer. Danos de tipos misturados também.
+- Rituais automatizados: 44 rituais dos livros e do Terror Medieval com dano, condições, áreas e diferenças de Discente/Verdadeiro. Testes de resistência dos alvos contra a DT (pedidos ao jogador dono, ou rolados pelo mestre se ele não responder), metade/anula/parcial, PV a 0, cura, PV temporários e efeitos.
+- Áreas: esfera, cone, linha e emanação desenhadas no mapa seguindo o mouse; quem está dentro vira alvo.
+- Efeitos dos itens no estilo do DAE: "Aplicar em" alvos atingidos, alvos que falharem ou no usuário, com expressões @ do conjurador; `macro.execute` com on/off.
+- Ritual sustentado: efeitos e área ficam ligados a ele e somem quando a sustentação acaba.
+- Macros por etapa no item (preAttack, postAttack, postDamage, preSave, postSave, postApply, cast); devolver false cancela.
+- Editor "Automação" no cabeçalho de rituais e habilidades para criar automação caseira sem código.
+- Card-resumo por alvo (teste, dano, efeitos) com Desfazer; modo Assistido em que o mestre confere e clica em Aplicar.
+- Ganchos novos para outros módulos: `opDossie.threatData`, `opDossie.itemData`, `opDossie.wf.<etapa>`.
+- 101 testes e 9 simulações novas no navegador.
+
 ## 0.4.0 (2026-12-19) — Terror Medieval, criação estilo C.R.I.S., Quadro Investigativo e Escudo do Mestre
 - Suplemento Terror Medieval (fã): 30 criaturas no Bestiário, 10 rituais, 10 trilhas, 10 origens, 10 fichas prontas, Arsenal (itens, artefatos, 28 talismãs, armas de trilha, itens manuais, poderes coletivos).
 - Regras automatizadas com interruptor próprio: Luz contra Escuridão (HUD), Portas da Morte, Combate Brutal (mira e lesões), Estresse e Teste da Mente, Acampamento, limite de talismãs, patentes medievais, tormentos.

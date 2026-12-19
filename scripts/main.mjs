@@ -25,6 +25,9 @@ import * as medievalRules from "./logic/medieval.mjs";
 import * as medievalData from "./data/medieval.mjs";
 import { CATALOG, catalogItem } from "./logic/medieval-items.mjs";
 import { L } from "./foundry/constants.mjs";
+import { registerWorkflow, runWorkflow, placeArea, requestSave, automationConfig, endSustained, transferItemEffects } from "./foundry/workflow.mjs";
+import * as workflowRules from "./logic/workflow.mjs";
+import { RITUAL_AUTO } from "./data/ritual-auto.mjs";
 
 function findSystemSheet() {
   const entries = Object.values(CONFIG.Actor.sheetClasses?.agent ?? {});
@@ -71,6 +74,8 @@ Hooks.once("init", () => {
   registerBoardHooks();
   registerThreatCreatorHooks();
   registerShieldHooks();
+  // v0.5: fluxo de automação (o "MidiQOL" do Dossiê)
+  registerWorkflow();
 
   foundry.applications.handlebars.loadTemplates([
     `modules/${MODULE_ID}/templates/agent/header.hbs`,
@@ -126,6 +131,17 @@ Hooks.once("ready", () => {
     board: openBoard,
     boards: boardsDialog,
     createBoard,
+    // v0.5: fluxo de automação
+    workflow: {
+      run: runWorkflow,
+      placeArea,
+      requestSave,
+      config: automationConfig,
+      endSustained,
+      transferItemEffects,
+      rules: workflowRules,
+      rituals: RITUAL_AUTO,
+    },
     medieval: {
       ...medieval,
       rules: medievalRules,

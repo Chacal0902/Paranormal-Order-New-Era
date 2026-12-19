@@ -25,6 +25,8 @@ function threatImg(t) {
 /** Cria as ameaças escolhidas como Atores (pasta Bestiário) ou num compêndio. */
 export async function importThreats(list, { pack = null } = {}) {
 	const datas = list.map((t) => toThreatData(t, { img: threatImg(t) }));
+	// Outros módulos (ex.: o acervo de artes do Terror Medieval) podem trocar retrato e token aqui.
+	for (let i = 0; i < datas.length; i++) Hooks.callAll("opDossie.threatData", list[i], datas[i]);
 	if (pack) {
 		const docs = await Actor.createDocuments(datas, { pack: pack.collection });
 		return docs;

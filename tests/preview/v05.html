@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Dossiê v0.5 — fluxo de automação</title>
+<link rel="stylesheet" href="/styles/op-dossie.css">
+<link rel="stylesheet" href="/styles/op-dossie-v05.css">
+<style>
+  html, body { margin: 0; background: #2b2b2b; font-family: system-ui, sans-serif; color: #ece6dd; }
+  #map { position: absolute; left: 0; top: 0; width: 900px; height: 800px; background: #1d2a1d; background-image: linear-gradient(#0003 1px, transparent 1px), linear-gradient(90deg, #0003 1px, transparent 1px); background-size: 50px 50px; }
+  .tok { position: absolute; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: #555; border: 2px solid #999; box-sizing: border-box; }
+  .tok.targeted { border-color: #ff4040; box-shadow: 0 0 10px #f00; }
+  #chat { position: absolute; right: 0; top: 0; width: 370px; height: 100%; overflow-y: auto; background: #18161a; padding: 6px; box-sizing: border-box; }
+  #chat .msg { margin-bottom: 8px; }
+  #dialog { position: absolute; left: 160px; top: 60px; width: 540px; background: #1b181d; border: 1px solid #000; box-shadow: 0 0 30px #000; padding: 8px; display: none; }
+  #dialog.open { display: block; }
+  #dialog h2 { margin: 0 0 6px; font-size: 15px; }
+  #dialog footer { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+  .fas { font-style: normal; display: inline-block; min-width: .8em; }
+  .fas::before { content: "◆"; font-size: .8em; }
+  input, select, textarea { background: #0d0c0e; color: #ece6dd; border: 1px solid #555; }
+</style></head>
+<body>
+<div id="map"></div>
+<div id="chat"></div>
+<div id="dialog"><h2 id="dtitle"></h2><form id="dform"></form><footer id="dbtns"></footer></div>
+<script type="module">
+// Foundry simulado no navegador: grade de 50 px = 1,5 m, tokens em DOM, chat em DOM.
+const log = (window.__log = []);
+const settings = { automation: true, wfMode: "auto", wfAutoDamage: true, wfSaves: "auto", wfSaveTimeout: 5, wfTemplates: true, wfRemoveTemplates: false, wfEffects: true };
+const hooks = {};
+window.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f), call: (n, ...a) => { for (const f of hooks[n] ?? []) f(...a); return true; }, callAll: async (n, ...a) => { for (const f of hooks[n] ?? []) await f(...a); } };
+const getP = (o, p) => p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o);
+const setP = (o, p, v) => { const ks = p.split("."); let t = o; for (const k of ks.slice(0, -1)) t = t[k] ??= {}; t[ks.at(-1)] = v; };
+let idn = 0; const nid = () => `id${++idn}`;
+const flagApi = (o) => Object.assign(o, { flags: o.flags ?? {}, getFlag(s, k) { return this.flags?.[s]?.[k]; }, async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; return this; }, async unsetFlag(s, k) { delete this.flags?.[s]?.[k]; } });
+
+class Actor {
+  constructor(name, { pv = 40, save = 10, res = {}, type = "threat" } = {}) {
+    Object.assign(this, { id: nid(), name, type, isOwner: true, statuses: new Set(), _save: save, effects: [], items: [] });
+    this.system = type === "agent" ? { PV: { value: pv, max: pv }, SAN: { value: 20, max: 20 }, ritual: { DT: 22 }, resistances: res, attributes: { pre: { value: 3 } } } : { attributes: { hp: { value: pv, max: pv } }, resistances: res };
+    this.effects.get = (id) => this.effects.find((e) => e.id === id);
+    flagApi(this);
+  }
+  get uuid() { return `Actor.${this.id}`; }
+  testUserPermission(u) { return u.isGM; }
+  getRollData() { return structuredClone(this.system); }
+  getActiveTokens() { return canvas.tokens.placeables.filter((t) => t.actor === this); }
+  async update(u) { for (const [k, v] of Object.entries(u)) setP(this, k, v); renderTokens(); return this; }
+  async rollSkill({ skill }) { const total = this._save; await ChatMessage.create({ content: `<div class="opd-chat"><header>${this.name}: ${skill} = ${total}</header></div>` }); return [{ total }]; }
+  async toggleStatusEffect(id, { active } = {}) {
+    const on = active ?? !this.statuses.has(id);
+    if (on) { this.statuses.add(id); const e = flagApi({ id: nid(), statuses: [id], changes: [], async update(u) { for (const [k, v] of Object.entries(u)) setP(this, k, v); } }); this.effects.push(e); renderTokens(); return e; }
+    this.statuses.delete(id); renderTokens(); return false;
+  }
+  async createEmbeddedDocuments(t, docs) { const out = docs.map((d) => flagApi({ id: nid(), ...structuredClone(d) })); this.effects.push(...out); return out; }
+  async deleteEmbeddedDocuments(t, ids) { this.effects = Object.assign(this.effects.filter((e) => !ids.includes(e.id)), { get: this.effects.get }); }
+  async applyDamage(amount, { damageType, ignoreRD = false, extraRD = 0 } = {}) {
+    const rd = (!ignoreRD && this.system.resistances?.[damageType]?.value) || 0;
+    const final = Math.max(0, amount - rd - extraRD);
+    const key = this.type === "agent" ? "system.PV.value" : "system.attributes.hp.value";
+    await this.update({ [key]: getP(this, key) - final });
+    return { finalDamage: final, blocked: amount - final };
+  }
+}
+window.CONFIG = { Actor: { documentClass: Actor }, Item: { documentClass: class {} }, statusEffects: [{ id: "nauseated", name: "Enjoado" }, { id: "vulnerable", name: "Vulnerável" }, { id: "stunned", name: "Atordoado" }], MeasuredTemplate: { defaults: { angle: 90 } } };
+
+const chatEl = document.getElementById("chat");
+const messages = new Map();
+class Msg {
+  constructor(d) { Object.assign(this, d); this.rolls = d.rolls ?? []; this.id = nid(); flagApi(this); this.author = { isSelf: true }; this.isOwner = true; }
+  updateSource(u) { for (const [k, v] of Object.entries(u)) setP(this, k, v); }
+  async update(u) { for (const [k, v] of Object.entries(u)) setP(this, k, v); this.render(); await Hooks.callAll("updateChatMessage", this, u); }
+  async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; await Hooks.callAll("updateChatMessage", this, {}); }
+  render() {
+    let el = chatEl.querySelector(`[data-message-id="${this.id}"]`);
+    if (!el) { el = document.createElement("div"); el.className = "msg"; el.dataset.messageId = this.id; chatEl.append(el); }
+    el.innerHTML = this.content ?? `<div class="opd-chat"><header>${this.flavor ?? "rolagem"} = ${this.rolls[0]?.total ?? ""}</header></div>`;
+    Hooks.call("renderChatMessageHTML", this, el);
+    chatEl.scrollTop = 1e6;
+  }
+}
+window.ChatMessage = { create: async (d) => { const m = new Msg(d); Hooks.call("preCreateChatMessage", m); messages.set(m.id, m); m.render(); await Hooks.callAll("createChatMessage", m); return m; }, getSpeaker: () => ({}) };
+let rollValue = 14;
+window.Roll = class { constructor(f) { this.formula = f; } async evaluate() { this.total = rollValue; return this; } async toMessage(d) { return ChatMessage.create({ ...d, rolls: [this] }); } };
+
+// diálogo: mostra o conteúdo real e devolve o formulário ao clicar
+const dlg = document.getElementById("dialog");
+const DialogV2 = {
+  wait: ({ window: w, content, buttons }) => new Promise((resolve) => {
+    document.getElementById("dtitle").textContent = w?.title ?? "";
+    const form = document.getElementById("dform");
+    form.innerHTML = content;
+    const bar = document.getElementById("dbtns");
+    bar.innerHTML = "";
+    for (const b of buttons) {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = b.label; btn.dataset.action = b.action; btn.form;
+      btn.addEventListener("click", () => {
+        dlg.classList.remove("open");
+        resolve(b.callback ? b.callback(null, { form }) : b.action);
+      });
+      bar.append(btn);
+    }
+    dlg.classList.add("open");
+  }),
+  confirm: async () => true,
+};
+window.foundry = {
+  utils: { deepClone: (o) => structuredClone(o), getProperty: getP, setProperty: setP, mergeObject: (a, b) => ({ ...a, ...b }), randomID: () => nid() },
+  applications: { api: { DialogV2 }, ux: { FormDataExtended: class { constructor(f) { this.object = Object.fromEntries(new FormData(f)); } } } },
+};
+window.game = {
+  settings: { register: () => {}, get: (s, k) => settings[k] },
+  i18n: { has: () => false, localize: (k) => k, format: (k) => k },
+  user: { id: "gm", isGM: true, targets: new Set(), color: { css: "#c00" } },
+  users: Object.assign([{ id: "gm", isGM: true, active: true }], { activeGM: { id: "gm", isSelf: true } }),
+  socket: { emit() {}, on() {} }, messages, macros: { getName: () => null }, actors: [], scenes: [], combat: null,
+};
+window.ui = { notifications: { info: (m) => log.push({ note: m }), warn: (m) => log.push({ warn: m }), error: (m) => log.push({ error: m }) } };
+window.fromUuid = async (u) => game.actors.find((a) => a.uuid === u) ?? window.__items.find((i) => i.uuid === u) ?? null;
+window.__items = [];
+
+// mapa: tokens em DOM, canvas.app.view = div do mapa
+const mapEl = document.getElementById("map");
+const GRID = 50;
+const tokens = [];
+function addToken(actor, col, row, size = 1) {
+  const t = { id: nid(), actor, document: { x: col * GRID, y: row * GRID, width: size, height: size, name: actor.name, actorLink: true }, w: size * GRID, h: size * GRID, targeted: false };
+  t.center = { x: t.document.x + t.w / 2, y: t.document.y + t.h / 2 };
+  t.setTarget = (on) => { t.targeted = on; if (on) game.user.targets.add(t); else game.user.targets.delete(t); renderTokens(); };
+  tokens.push(t);
+  game.actors.push(actor);
+  renderTokens();
+  return t;
+}
+function renderTokens() {
+  mapEl.querySelectorAll(".tok").forEach((e) => e.remove());
+  for (const t of tokens) {
+    const e = document.createElement("div");
+    e.className = `tok ${t.targeted ? "targeted" : ""}`;
+    e.style.cssText = `left:${t.document.x}px;top:${t.document.y}px;width:${t.w}px;height:${t.h}px`;
+    const hp = t.actor.type === "agent" ? t.actor.system.PV.value : t.actor.system.attributes.hp.value;
+    e.innerHTML = `<span>${t.actor.name}<br>${hp}${t.actor.statuses.size ? "*" : ""}</span>`;
+    e.dataset.name = t.actor.name;
+    mapEl.append(e);
+  }
+}
+const templates = [];
+window.PIXI = { Graphics: class { clear() { return this; } lineStyle() { return this; } beginFill() { return this; } drawCircle() { return this; } moveTo() { return this; } arc() { return this; } lineTo() { return this; } drawPolygon() { return this; } endFill() { return this; } destroy() {} } };
+window.canvas = {
+  ready: true,
+  grid: { size: GRID, distance: 1.5 },
+  app: { view: mapEl },
+  controls: { addChild() {} },
+  mousePosition: { x: 0, y: 0 },
+  tokens: { placeables: tokens, controlled: [] },
+  scene: { createEmbeddedDocuments: async (t, d) => { const x = d.map((o) => ({ id: nid(), ...o })); templates.push(...x); drawTemplates(); return x; }, deleteEmbeddedDocuments: async () => {}, updateEmbeddedDocuments: async () => {} },
+};
+mapEl.addEventListener("pointermove", (e) => { const r = mapEl.getBoundingClientRect(); canvas.mousePosition = { x: e.clientX - r.left, y: e.clientY - r.top }; }, true);
+mapEl.addEventListener("pointerdown", (e) => { const r = mapEl.getBoundingClientRect(); canvas.mousePosition = { x: e.clientX - r.left, y: e.clientY - r.top }; }, true);
+function drawTemplates() {
+  for (const t of templates) {
+    const e = document.createElement("div");
+    const r = (t.distance / 1.5) * GRID;
+    e.style.cssText = `position:absolute;left:${t.x - r}px;top:${t.y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;border:2px solid #c0392b;background:#c0392b33;pointer-events:none`;
+    mapEl.append(e);
+  }
+}
+
+const W = await import("/scripts/foundry/workflow.mjs");
+W.registerWorkflow();
+window.W = W;
+window.Actor = Actor;
+window.addToken = addToken;
+window.setRoll = (v) => (rollValue = v);
+window.settings = settings;
+window.__ready = true;
+</script>
+</body></html>

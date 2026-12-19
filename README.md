@@ -21,7 +21,8 @@ Requisitos: Foundry VTT 13 ou 14 e o sistema Ordem Paranormal 8.0 ou mais novo. 
 - As 39 condições do livro no token, com penalidades em testes, ataques, Defesa e deslocamento.
 - Grimório com os 98 rituais do Livro de Regras e do Sobrevivendo ao Horror.
 - Bestiário com 96 ameaças dos dois livros, Presença Perturbadora e calculadora de encontro.
-- Motor de automação de efeitos (RD, imunidade, vulnerabilidade, bônus de ataque/dano/crítico, durações especiais).
+- Fluxo de automação no estilo MidiQOL/DAE: dano rolado e aplicado sozinho ao acertar, rituais com testes de resistência dos alvos contra a DT, metade/anula, condições, áreas desenhadas no mapa, efeitos passados aos alvos, ritual sustentado, macros por etapa e Desfazer.
+- Motor de efeitos (RD, imunidade, vulnerabilidade, bônus de ataque/dano/crítico, durações especiais).
 - Oficina com as modificações e maldições de itens do livro.
 - Interlúdio completo e adaptador do Argon Combat HUD feito para Ordem Paranormal.
 - Criação de agentes e ameaças no estilo do C.R.I.S., Escudo do Mestre e Quadro Investigativo sincronizado (fios, lupa, lanterna, luz negra, maleta com senha).

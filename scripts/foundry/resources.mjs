@@ -4,6 +4,7 @@ import { ritualCost, abilityCost, checkSpend, applyRecovery, defaultFormExtra, m
 import { findRitual, toSystemData, referenceHtml, normalize, RITUALS } from "../logic/ritual-data.mjs";
 import { conditionCostPlus } from "../logic/conditions.mjs";
 import { restMultipliers } from "./settings.mjs";
+import { runWorkflow, endSustained } from "./workflow.mjs";
 
 const DialogV2 = () => foundry.applications.api.DialogV2;
 const formObject = (form) => new foundry.applications.ux.FormDataExtended(form).object;
@@ -79,6 +80,10 @@ export async function useAbility(actor, item) {
   }
   await item.roll?.();
   if (cost > 0) await chatCard({ actor, title: T("OPD.spentCard", { name: esc(item.name), cost, key: costKey() }), cls: "spend" });
+  // Habilidade com automação própria ou efeitos "aplicar no alvo": segue o fluxo
+  const auto = item.getFlag?.(MODULE_ID, "auto");
+  const effs = [...(item.effects ?? [])].some((e) => e.getFlag?.(MODULE_ID, "applyTo"));
+  if ((auto && Object.keys(auto).length) || effs) await runWorkflow(actor, item, { form: "normal" });
 }
 
 /** Proteção equipada → condição de conjuração (leve = ruim, pesada = terrível). */
@@ -170,6 +175,12 @@ export async function castRitual(actor, item) {
   const mu = elementMatchup(elements[0], tEl);
   if (mu) lines.push(T(mu < 0 ? "OPD.elementWeak" : "OPD.elementStrong", { name: esc(target.name) }));
   await chatCard({ actor, icon: "fa-wand-sparkles", cls: `ritual el-${elements[0] || "none"}`, title: T("OPD.castCard", { name: esc(item.name) }), lines });
+  // Fluxo de automação: alvos/área, testes contra a DT, dano, condições e efeitos
+  try {
+    await runWorkflow(actor, item, { form });
+  } catch (e) {
+    console.error(`${MODULE_ID} | fluxo do ritual`, e);
+  }
 }
 
 /** Manter ritual sustentado (1 PE no início do turno) ou encerrar. */
@@ -178,11 +189,13 @@ export async function sustainRitual(actor, keep) {
   if (!s) return;
   if (!keep) {
     await actor.unsetFlag(MODULE_ID, "sustained");
+    await endSustained(actor, s.itemId);
     return chatCard({ actor, icon: "fa-hand", title: T("OPD.sustainEnd", { name: esc(s.name) }) });
   }
   const ok = await spendEffort(actor, 1, { label: s.name });
   if (!ok) {
     await actor.unsetFlag(MODULE_ID, "sustained");
+    await endSustained(actor, s.itemId);
     return chatCard({ actor, icon: "fa-hand", title: T("OPD.sustainEnd", { name: esc(s.name) }) });
   }
   return chatCard({ actor, icon: "fa-wand-sparkles", cls: "spend", title: T("OPD.sustainKeep", { name: esc(s.name), key: costKey() }) });

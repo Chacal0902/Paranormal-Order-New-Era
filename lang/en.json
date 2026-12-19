@@ -716,6 +716,103 @@
       "int": "Intellect",
       "pre": "Presence",
       "vit": "Vigor"
+    },
+    "wf": {
+      "mode": {
+        "half": "half",
+        "partial": "partial",
+        "negate": "negates"
+      },
+      "form": {
+        "student": "Student",
+        "true": "True"
+      },
+      "applied": "{name} took {n} damage",
+      "applyAll": "Apply to targets",
+      "applyToTitle": "Apply to (automation)",
+      "applyTo": {
+        "fail": "Targets that fail the save",
+        "hint": "To go to targets, untick \"Apply to actor\" (transfer).",
+        "none": "Owner only (Foundry default)",
+        "self": "User, when the item is used",
+        "target": "Targets hit"
+      },
+      "area": {
+        "cone": "Cone",
+        "emanation": "Emanation (around the user)",
+        "line": "Line",
+        "sphere": "Sphere/burst"
+      },
+      "blocked": "{n} blocked",
+      "cfg": {
+        "area": "Area",
+        "builtin": "This ritual already has built-in Dossiê automation. Only fill this in to replace it.",
+        "button": "Automation",
+        "clear": "Clear",
+        "cond": "Condition on failed save",
+        "damage": "Damage or healing",
+        "effectsHint": "Item Active Effects set to \"Apply to: target\" are copied to the targets (item Effects tab).",
+        "formula": "Formula",
+        "heal": "Healing (HP)",
+        "macros": "Macros per stage",
+        "resistance": "Resistance",
+        "rounds": "Rounds (0 = until removed)",
+        "save": "Saving throw",
+        "save2": "Save",
+        "saved": "Automation saved.",
+        "stages": "Stages",
+        "targets": "Targets",
+        "temp": "Temporary HP",
+        "title": "Automation: {name}",
+        "type": "Type",
+        "who": "Who",
+        "whoArea": "Area",
+        "whoSelf": "User only",
+        "whoTargets": "Marked targets"
+      },
+      "col": {
+        "damage": "Damage",
+        "effects": "Effects",
+        "save": "Save",
+        "target": "Target"
+      },
+      "needGM": "A GM must be connected to apply to {name}.",
+      "noSave": "no save",
+      "noTargets": "{name}: target tokens (T key) to automate.",
+      "placeHint": "Click the map to place the area (Esc cancels).",
+      "pv0": "HP to 0",
+      "repeat": "Repeats every turn while it lasts.",
+      "roll": "Roll",
+      "rollLater": "Let the GM roll",
+      "san0": "SAN to 0",
+      "save": {
+        "reflexes": "Reflexes",
+        "resilience": "Fortitude",
+        "will": "Will"
+      },
+      "savePrompt": "{name}: roll {save} against DC {dt} ({source}).",
+      "saveTitle": "Saving throw",
+      "set": {
+        "assisted": "Assisted",
+        "auto": "Automatic",
+        "autoDamage": "Roll damage when an attack hits",
+        "autoDamageHint": "Also waits for reactions (Dodge/Block) to finish before rolling.",
+        "effects": "Copy item effects to targets (like DAE)",
+        "mode": "Automation workflow",
+        "modeHint": "Automatic: rolls damage, asks for saves and applies everything. Assisted: rolls and shows, the GM applies from the card. Off: only the system's buttons.",
+        "off": "Off",
+        "removeTemplates": "Delete the area of instantaneous rituals after resolving",
+        "saves": "Target saving throws",
+        "savesAuto": "Roll directly",
+        "savesHint": "Ask the player who owns the target (the GM rolls if they don't answer) or roll everything directly.",
+        "savesPlayers": "Ask the player",
+        "templates": "Areas: place on the map and target who is inside",
+        "timeout": "Time for the player to roll (s)"
+      },
+      "tempAbsorb": "{n} absorbed by temporary HP",
+      "undo": "Undo",
+      "emptyArea": "{name}: nobody inside the area.",
+      "undone": "Undone."
     }
   }
 }

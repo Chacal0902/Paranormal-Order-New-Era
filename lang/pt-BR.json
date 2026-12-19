@@ -402,6 +402,103 @@
       "dead": "Morto",
       "invisible": "Invisível"
     },
+    "wf": {
+      "tempAbsorb": "{n} absorvido pelos PV temporários",
+      "set": {
+        "mode": "Fluxo de automação",
+        "modeHint": "Automático: rola dano, pede testes e aplica tudo. Assistido: rola e mostra, mas o mestre aplica no card. Desligado: só os botões do sistema.",
+        "auto": "Automático",
+        "assisted": "Assistido",
+        "off": "Desligado",
+        "autoDamage": "Rolar dano quando o ataque acerta",
+        "autoDamageHint": "Também espera a reação (Esquiva/Bloqueio) terminar antes de rolar.",
+        "saves": "Testes de resistência dos alvos",
+        "savesHint": "Pedir ao jogador dono do alvo (e rolar pelo mestre se ele não responder) ou rolar tudo direto.",
+        "savesPlayers": "Pedir ao jogador",
+        "savesAuto": "Rolar direto",
+        "timeout": "Tempo para o jogador rolar (s)",
+        "templates": "Áreas: colocar no mapa e marcar quem está dentro",
+        "removeTemplates": "Apagar a área de rituais instantâneos depois de resolver",
+        "effects": "Passar efeitos dos itens para os alvos (como o DAE)"
+      },
+      "blocked": "{n} bloqueado",
+      "applied": "{name} sofreu {n} de dano",
+      "undo": "Desfazer",
+      "undone": "Desfeito.",
+      "needGM": "Precisa de um mestre conectado para aplicar em {name}.",
+      "save": {
+        "resilience": "Fortitude",
+        "reflexes": "Reflexos",
+        "will": "Vontade"
+      },
+      "saveTitle": "Teste de resistência",
+      "savePrompt": "{name}: role {save} contra DT {dt} ({source}).",
+      "roll": "Rolar",
+      "rollLater": "Deixar o mestre rolar",
+      "placeHint": "Clique no mapa para colocar a área (Esc cancela).",
+      "emptyArea": "{name}: ninguém dentro da área.",
+      "noTargets": "{name}: marque os alvos (tecla T) para automatizar.",
+      "pv0": "PV a 0",
+      "san0": "SAN a 0",
+      "noSave": "sem teste",
+      "repeat": "Repete a cada turno enquanto durar.",
+      "col": {
+        "target": "Alvo",
+        "save": "Teste",
+        "damage": "Dano",
+        "effects": "Efeitos"
+      },
+      "applyAll": "Aplicar nos alvos",
+      "cfg": {
+        "builtin": "Este ritual já tem automação pronta do Dossiê. Preencha aqui só se quiser trocar.",
+        "damage": "Dano ou cura",
+        "formula": "Fórmula",
+        "type": "Tipo",
+        "heal": "Cura (PV)",
+        "temp": "PV temporários",
+        "save": "Teste de resistência",
+        "resistance": "Resistência",
+        "cond": "Condição em quem falha",
+        "rounds": "Rodadas (0 = até remover)",
+        "targets": "Alvos",
+        "who": "Quem",
+        "whoTargets": "Alvos marcados",
+        "whoSelf": "Só o usuário",
+        "whoArea": "Área",
+        "area": "Área",
+        "macros": "Macros por etapa",
+        "stages": "Etapas",
+        "effectsHint": "Efeitos Ativos do item com \"Aplicar em: alvo\" são copiados para os alvos (aba Efeitos do item).",
+        "title": "Automação: {name}",
+        "save2": "Salvar",
+        "clear": "Limpar",
+        "saved": "Automação salva.",
+        "button": "Automação"
+      },
+      "area": {
+        "sphere": "Esfera/explosão",
+        "cone": "Cone",
+        "line": "Linha",
+        "emanation": "Emanação (em volta do usuário)"
+      },
+      "applyToTitle": "Aplicar em (automação)",
+      "applyTo": {
+        "none": "Só no dono (padrão do Foundry)",
+        "target": "Alvos atingidos",
+        "fail": "Alvos que falharem no teste",
+        "self": "Usuário, quando usar o item",
+        "hint": "Para ir aos alvos, desmarque \"Aplicar no ator\" (transferir)."
+      },
+      "mode": {
+        "half": "metade",
+        "partial": "parcial",
+        "negate": "anula"
+      },
+      "form": {
+        "student": "Discente",
+        "true": "Verdadeiro"
+      }
+    },
     "board": {
       "folder": "Quadros Investigativos",
       "gmOnly": "Só o mestre cria quadros.",

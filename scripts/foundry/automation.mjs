@@ -1,11 +1,12 @@
 // Automação do Dossiê: o que o MidiQOL e o DAE fazem no D&D 5e, adaptado para Ordem Paranormal.
 // Efeitos Ativos com chaves flags.op-dossie.*, ataques e dano com modificadores, imunidade,
 // vulnerabilidade e RD extra, durações especiais e o editor de efeitos com autocompletar.
-import { MODULE_ID, T, setting, esc } from "./constants.mjs";
+import { MODULE_ID, T, L, setting, esc } from "./constants.mjs";
 import { attackMods, adjustCritical, adjustDamageFormula, incomingDamage, bagOf, effectKeys, expiringEffects, SPECIAL_DURATIONS, PHYSICAL, canonSkill } from "../logic/effects.mjs";
 import { itemBonuses, doubleMargin } from "../logic/workshop.mjs";
 import { conditionPenalty } from "../logic/conditions.mjs";
 import { spendEffort } from "./resources.mjs";
+import { afterAttack, itemMacros, markDamage, clearDamageMark } from "./workflow.mjs";
 
 const isActiveGM = () => (game.users.activeGM ? game.users.activeGM.isSelf : game.user.isGM);
 
@@ -149,6 +150,7 @@ export function registerAttackWrappers() {
 			const up = itemBonuses(this.getFlag(MODULE_ID, "upgrades") ?? []);
 			const picked = up.spend.length ? await askSpend(this, up.spend) : [];
 			if (picked === null) return null;
+			if ((await itemMacros(this, "preAttack", { options })) === false) return null;
 			this._opdSpend = picked;
 			const restore = tempAttack(this, picked);
 			this._opdActive = true;
@@ -157,6 +159,10 @@ export function registerAttackWrappers() {
 				await expireOn(this.parent, "nextAttack", { local: true });
 				await expireOn(this.parent, "nextTest", { local: true });
 				if (res?.hitResult?.hit && up.onHitStatus.length) await statusOnHit(res.hitResult, up.onHitStatus);
+				this._opdActive = false;
+				restore();
+				await itemMacros(this, "postAttack", { result: res });
+				await afterAttack(this, res);
 				return res;
 			} finally {
 				this._opdActive = false;
@@ -169,11 +175,14 @@ export function registerAttackWrappers() {
 			if (this._opdDmg || !this.parent || !setting("automation")) return origDamage.call(this, options);
 			const restore = tempDamage(this, options);
 			this._opdDmg = true;
+			markDamage(this, options);
 			try {
 				const res = await origDamage.call(this, options);
 				await expireOn(this.parent, "nextDamage", { local: true });
+				await itemMacros(this, "postDamage", { roll: res, options });
 				return res;
 			} finally {
+				clearDamageMark();
 				this._opdDmg = false;
 				this._opdSpend = [];
 				restore();
@@ -211,7 +220,20 @@ export function registerDamagePipeline() {
 		}
 		const pvKey = this.type === "agent" ? "system.PV.value" : "system.attributes.hp.value";
 		const before = Number(foundry.utils.getProperty(this, pvKey)) || 0;
-		const res = await orig.call(this, r.amount, { ...options, extraRD: (options.extraRD || 0) + r.extraRD });
+		// PV temporários (do fluxo de automação) absorvem o dano que passa da RD
+		let dmgIn = r.amount;
+		const temp = Number(this.flags?.[MODULE_ID]?.tempPV) || 0;
+		if (temp > 0 && dmgIn > 0) {
+			const baseRd = (!options.ignoreRD && type && Number(this.system.resistances?.[type]?.value)) || 0;
+			const through = Math.max(0, dmgIn - baseRd - Math.max(0, (options.extraRD || 0) + r.extraRD));
+			const absorb = Math.min(temp, through);
+			if (absorb > 0) {
+				dmgIn -= absorb;
+				await this.setFlag(MODULE_ID, "tempPV", temp - absorb);
+				ui.notifications.info(`${this.name}: ${L("wf.tempAbsorb", "{n} absorvido pelos PV temporários", { n: absorb })}`);
+			}
+		}
+		const res = await orig.call(this, dmgIn, { ...options, extraRD: (options.extraRD || 0) + r.extraRD });
 		const after = Number(foundry.utils.getProperty(this, pvKey)) || 0;
 		if (r.amount > 0) await expireOn(this, "isDamaged", { local: true });
 		for (const fn of EXTENSIONS.afterDamage) {

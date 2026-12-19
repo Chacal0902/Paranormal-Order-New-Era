@@ -1,9 +1,20 @@
-# Ordem Paranormal: Dossiê — Guia (v0.4.0)
+# Ordem Paranormal: Dossiê — Guia (v0.5.0)
 
 Módulo de melhorias para o sistema **Ordem Paranormal** (de SouOWendel) no Foundry VTT.
 Funciona por cima do sistema, sem alterar os arquivos dele. Requer Foundry 13 ou 14 e o sistema 8.0+.
 
 ## O que vem nesta versão
+
+### Fluxo de automação (novo na 0.5)
+O MidiQOL e o DAE só funcionam em D&D 5e, então o Dossiê faz o mesmo papel em Ordem Paranormal:
+- **Ataques:** marque o alvo (T) e ataque. Acertou, o dano é rolado sozinho (crítico incluso) e o mestre aplica com RD, Bloqueio, imunidade, vulnerabilidade e PV temporários. Se o alvo é agente com reação disponível, o dano espera ele escolher Esquiva/Bloqueio/Contra-ataque.
+- **Rituais:** ao conjurar, o Dossiê pega os alvos marcados (ou desenha a área no mapa: clique para colocar, Esc cancela), pede o teste de resistência a cada jogador dono do alvo (com tempo limite; depois o mestre rola), rola o dano uma vez, aplica metade/anula, condições com duração em rodadas, cura, PV temporários e efeitos. 44 rituais já vêm prontos, inclusive as formas Discente e Verdadeira.
+- **Card-resumo** no chat com teste, dano e efeitos de cada alvo, e o botão **Desfazer** (só o mestre vê).
+- **Modo Assistido:** tudo é rolado e mostrado, mas só vale quando o mestre clica em **Aplicar nos alvos**.
+- **Automação caseira:** botão **Automação** no cabeçalho da ficha de ritual ou habilidade: fórmula (aceita `@attributes.pre.value`), tipo, cura, PV temporários, resistência, condição, área e macros.
+- **Efeitos nos alvos (DAE):** na aba Efeitos de um item, cada efeito tem "Aplicar em": alvos atingidos, alvos que falharem ou o usuário. Valores com @ usam os dados de quem usou. A chave `macro.execute` com o valor `NomeDaMacro arg1` roda a macro com `args[0]` = "on" ao entrar e "off" ao sair.
+- **Sustentado:** efeitos e área do ritual sustentado somem quando você para de sustentar.
+- **Macros por etapa:** `postApply|Minha Macro; cast|Outra`. A macro recebe `actor`, `item`, `token`, `stage` e `workflow`; devolver `false` em preAttack ou cast cancela.
 
 ### Terror Medieval (novo na 0.4)
 Suporte ao suplemento de fã **Terror Medieval** (OPRPG Toca dos Monstros). Liga em *Configurar Mundo → Módulos → Terror Medieval*; cada regra tem o seu interruptor. O módulo traz só números, nomes, páginas e resumos curtos: o texto completo, as artes e as músicas são do suplemento.
@@ -122,15 +133,18 @@ Com o módulo **Argon - Combat HUD (CORE)** ativo, o Dossiê registra um HUD pr�
 - Botão do coração partido: dano com RD do sistema, dano mental na SAN, perda de PE ou cura.
 
 ## Configurações (Configurar Mundo → Módulos)
-Terror Medieval e cada regra dele, ficha padrão, gasto automático, limite por rodada, condições no token, penalidades, condições automáticas, lembretes de turno, multiplicadores de descanso, automação de ataque/dano, Presença automática no início do combate, painel de ameaça e HUD do Argon.
+Fluxo de automação (Automático, Assistido ou Desligado), rolar dano ao acertar, testes pedidos ao jogador ou rolados direto e o tempo de espera, áreas no mapa, apagar áreas de rituais instantâneos, efeitos dos itens nos alvos; Terror Medieval e cada regra dele, ficha padrão, gasto automático, limite por rodada, condições no token, penalidades, condições automáticas, lembretes de turno, multiplicadores de descanso, automação de ataque/dano, Presença automática no início do combate, painel de ameaça e HUD do Argon.
 
 ## Para macros
+Na 0.5: `workflow.run(ator, item, {form})`, `workflow.placeArea(ator, {t, d, self})`, `workflow.requestSave(ator, perícia, DT)`, `workflow.config(item)`, `workflow.endSustained(ator, itemId)`, `workflow.rituals` (tabela de automação) e `workflow.rules`.
 `game.modules.get("op-dossie").api` tem: `spendEffort(actor, custo)`, `castRitual(actor, item)`, `useAbility(actor, item)`, `toggleCondition(actor, id)`, `hurt()`, `interlude()`, `conditionsDialog()`, `bestiary()`, `threats`, `importThreats(lista)`, `buildCompendium()`, `encounterDifficulty(somaVD, [NEX...])`, `presence(ator)`, `applyMental(fórmula)`, `workshop(item)`, `applyUpgrades(item, ids)`, `upgrades`, `effectKeys()`, `quickEffect(...)` e as regras em `rules`.
 Na 0.4: `wizard()`, `threatCreator()`, `shield()`, `boards()`, `board(id)`, `createBoard(nome)`, `createPregens()` e `medieval` (luz, `lesion`, `mindTest`, `campDialog`, `missionDialog`, `arsenal`, `setTorment`, regras e dados do suplemento).
 
 ## Limites conhecidos
 - Testado com Foundry simulado (Node + navegador), ainda não num Foundry real. Se der erro, abra o console (F12) e mande o texto.
-- MidiQOL e DAE não funcionam em Ordem Paranormal (são só de D&D 5e); o motor do Dossiê faz esse papel.
+- MidiQOL e DAE não funcionam em Ordem Paranormal (são só de D&D 5e); o fluxo de automação do Dossiê faz esse papel.
+- Rituais com parte narrativa (ex.: Olho por Olho, Rei dos Ratos, Transfusão Vital) mostram o lembrete no card e deixam essa parte com a mesa. Pira Humana não soma sozinha o +1d6 por 5 pontos de perícia do alvo.
+- PV temporários ficam guardados no ator (flag) e absorvem dano depois da RD; não aparecem na barra do token.
 - Algumas fichas do livro têm habilidades que dependem de narração (ex.: enigmas, efeitos de cena); elas entram como itens com o nome e a página, sem automação.
 - Terror Medieval: as regras de narração (desmembramento, doenças, perigos complexos) aparecem como cards e tabelas, sem automação completa.
 - Ameaças: só Machucado/Morrendo automáticos; a Defesa delas não é alterada pelas condições.
