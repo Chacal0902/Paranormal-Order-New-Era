@@ -24,15 +24,18 @@ Requisitos: Foundry VTT 13 ou 14 e o sistema Ordem Paranormal 8.0 ou mais novo. 
 - Motor de automação de efeitos (RD, imunidade, vulnerabilidade, bônus de ataque/dano/crítico, durações especiais).
 - Oficina com as modificações e maldições de itens do livro.
 - Interlúdio completo e adaptador do Argon Combat HUD feito para Ordem Paranormal.
+- Criação de agentes e ameaças no estilo do C.R.I.S., Escudo do Mestre e Quadro Investigativo sincronizado (fios, lupa, lanterna, luz negra, maleta com senha).
+- Suplemento de fã Terror Medieval: 30 criaturas, rituais, trilhas, origens, Arsenal e regras de luz, Portas da Morte, Combate Brutal, Estresse, acampamento e gerador de missões.
 
 Detalhes em [GUIA.md](GUIA.md) e novidades em [CHANGELOG.md](CHANGELOG.md).
 
 ## Desenvolvimento
 
 - Testes: `node --test tests/*.test.mjs`
+- Simulações no navegador (Playwright): `node tests/preview/v04.cjs /tmp/prints`
 - Gerar os textos de idioma: `node tools/gen-lang.mjs`
 - Pacote da release: um zip `op-dossie.zip` com `module.json` na raiz, mais `scripts`, `templates`, `styles`, `lang`. Anexe o zip e o `module.json` a uma release com tag `vX.Y.Z` (v minúsculo, igual ao campo `download`).
 
 ## Créditos
 
-Ordem Paranormal é criação de Rafael Lange (Cellbit), publicada pela Jambô Editora. O sistema para Foundry VTT é de SouOWendel. Este módulo não é oficial e não contém o texto dos livros, só números, nomes e referências de página; consulte os livros para as descrições.
+Ordem Paranormal é criação de Rafael Lange (Cellbit), publicada pela Jambô Editora. O sistema para Foundry VTT é de SouOWendel. Terror Medieval é um suplemento de fã (OPRPG Toca dos Monstros). Este módulo não é oficial e não contém o texto dos livros nem do suplemento, só números, nomes e referências de página; consulte os livros para as descrições.

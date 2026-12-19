@@ -5,9 +5,18 @@
  * Convenção dos dados: um teste "XO+B" vira [X, B]. X negativo (ex.: –2O)
  * significa rolar |X| dados e ficar com o pior.
  */
-import { THREATS } from "../data/threats.mjs";
+import { THREATS as BOOK_THREATS } from "../data/threats.mjs";
+import { THREATS_MEDIEVAL } from "../data/threats-medieval.mjs";
 
-export { THREATS };
+/** Todas as ameaças: livros oficiais (LR, SaH) + suplemento de fã Terror Medieval (TM). */
+export const THREATS = [...BOOK_THREATS, ...THREATS_MEDIEVAL];
+export { BOOK_THREATS, THREATS_MEDIEVAL };
+
+export const BOOK_LABEL = { LR: "Livro de Regras", SaH: "Sobrevivendo ao Horror", TM: "Terror Medieval (suplemento de fã)" };
+export const bookLabel = (b) => BOOK_LABEL[b] ?? b ?? "";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+/** Habilidade como { name, text } (os dados oficiais só têm o nome). */
+export const abilityOf = (a) => (typeof a === "string" ? { name: a, text: "" } : { name: a?.name ?? "", text: a?.text ?? "" });
 
 const ATTRS = ["dex", "str", "int", "pre", "vit"];
 const ACT_TO_EXEC = { standard: "default", movement: "movement", full: "complete", free: "free", reaction: "reaction" };
@@ -116,9 +125,19 @@ export function encounterDifficulty(totalVD, nexList = []) {
 	return { ratio: Math.round(ratio * 100) / 100, label, party };
 }
 
-export function referenceHtml(t, extra = "") {
-	const book = t.book === "SaH" ? "Sobrevivendo ao Horror" : "Livro de Regras";
-	return `<p><strong>${book}, p. ${t.page}</strong>${extra ? ` — ${extra}` : ""}</p><p><em>Copie aqui o texto do livro.</em></p>`;
+export function referenceHtml(t, extra = "", text = "") {
+	const book = bookLabel(t.book);
+	const body = text ? `<p>${esc(text)}</p>` : `<p><em>Copie aqui o texto do livro.</em></p>`;
+	return `<p><strong>${book}, p. ${t.page}</strong>${extra ? ` — ${esc(extra)}` : ""}</p>${body}`;
+}
+
+/** Descrição geral da ameaça: espólios, fases e notas do Dossiê. */
+export function threatDescription(t) {
+	const parts = [referenceHtml(t)];
+	if (t.loot?.length) parts.push(`<h3>Espólios</h3><ul>${t.loot.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`);
+	if (t.phases?.length) parts.push(`<h3>Fases</h3><ul>${t.phases.map((p) => `<li><strong>${esc(p.name)}</strong> (${esc(p.trigger ?? "")})${p.hp ? ` — PV ${p.hp}` : ""}${p.text ? `: ${esc(p.text)}` : ""}</li>`).join("")}</ul>`);
+	if (t.pe) parts.push(`<p>Pontos de Esforço: <strong>${t.pe}</strong></p>`);
+	return parts.join("");
 }
 
 /** Monta { name, type, system, items, flags } prontos para Actor.create. */
@@ -207,8 +226,8 @@ export function toThreatData(t, { img = "icons/svg/mystery-man.svg" } = {}) {
 			: { dt: 0, mentalDamage: "", immuneNex: 0 },
 		defense: { value: t.defense ?? 0, skillResistances: [], damageResistances: "" },
 		details: {
-			description: referenceHtml(t),
-			fearRiddle: t.riddle ? referenceHtml(t, "Enigma de Medo") : "",
+			description: threatDescription(t),
+			fearRiddle: t.riddle || t.riddleText ? referenceHtml(t, "Enigma de Medo", t.riddleText ?? "") : "",
 			creatureType: t.type ?? "creature",
 		},
 		temporary: {
@@ -222,7 +241,7 @@ export function toThreatData(t, { img = "icons/svg/mystery-man.svg" } = {}) {
 		resistances,
 		traits: {
 			smell: (t.senses ?? []).includes("smell"),
-			acceleratedHealing: (t.abilities ?? []).some((a) => /regenera|recupera/i.test(a)),
+			acceleratedHealing: (t.abilities ?? []).map(abilityOf).some((a) => /regenera|recupera/i.test(a.name)),
 			incorporeal: false,
 			blindsight: (t.senses ?? []).includes("blindsight"),
 			lowLightVision: (t.senses ?? []).includes("lowLightVision"),
@@ -243,7 +262,7 @@ export function toThreatData(t, { img = "icons/svg/mystery-man.svg" } = {}) {
 			type: "armament",
 			img: k.melee ? "icons/svg/sword.svg" : "icons/svg/target.svg",
 			system: {
-				description: referenceHtml(t, `${loc(k.act)}: ${k.actName}`),
+				description: referenceHtml(t, `${loc(k.act)}: ${k.actName}`, (t.actions ?? []).find((a) => a.name === k.actName)?.text ?? ""),
 				weight: 0,
 				category: 0,
 				using: { state: true, class: "fas" },
@@ -264,12 +283,13 @@ export function toThreatData(t, { img = "icons/svg/mystery-man.svg" } = {}) {
 			flags: { "op-dossie": { book: t.book, page: t.page, test: k.test } },
 		});
 	}
-	for (const name of t.abilities ?? []) {
+	for (const raw of t.abilities ?? []) {
+		const { name, text } = abilityOf(raw);
 		items.push({
 			name,
 			type: "ability",
 			img: "icons/svg/aura.svg",
-			system: { abilityType: "", preRequisite: "", description: referenceHtml(t), activation: "passive", cost: 0, costType: "PE" },
+			system: { abilityType: "", preRequisite: "", description: referenceHtml(t, "", text), activation: "passive", cost: 0, costType: "PE" },
 			flags: { "op-dossie": { book: t.book, page: t.page } },
 		});
 	}
@@ -282,7 +302,7 @@ export function toThreatData(t, { img = "icons/svg/mystery-man.svg" } = {}) {
 			system: {
 				abilityType: "",
 				preRequisite: "",
-				description: referenceHtml(t, loc(a.act)),
+				description: referenceHtml(t, loc(a.act), a.text ?? ""),
 				activation: ACT_TO_EXEC[a.act] ?? "",
 				cost: 0,
 				costType: "PE",
@@ -307,6 +327,11 @@ export function toThreatData(t, { img = "icons/svg/mystery-man.svg" } = {}) {
 				move: t.move ?? {},
 				immuneConditions: Boolean(t.immuneConditions),
 				boss: Boolean(t.boss),
+				pe: t.pe ?? null,
+				phases: t.phases ?? [],
+				tormented: t.tormented ?? null,
+				complexHazard: t.complexHazard ?? null,
+				variantOf: t.variantOf ?? null,
 			},
 		},
 		prototypeToken: {

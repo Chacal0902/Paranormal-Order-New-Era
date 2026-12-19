@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (2026-12-19) — Terror Medieval, criação estilo C.R.I.S., Quadro Investigativo e Escudo do Mestre
+- Suplemento Terror Medieval (fã): 30 criaturas no Bestiário, 10 rituais, 10 trilhas, 10 origens, 10 fichas prontas, Arsenal (itens, artefatos, 28 talismãs, armas de trilha, itens manuais, poderes coletivos).
+- Regras automatizadas com interruptor próprio: Luz contra Escuridão (HUD), Portas da Morte, Combate Brutal (mira e lesões), Estresse e Teste da Mente, Acampamento, limite de talismãs, patentes medievais, tormentos.
+- Gerador de áreas e missões pelas tabelas do suplemento, com importação das ameaças sorteadas.
+- Criar Agente em 4 passos (Atributos, Origem, Classe, Toques Finais) com prévia ao vivo, lendo os compêndios do sistema.
+- Criar Ameaça com sugestões por VD, edição posterior e cópia de ameaças do bestiário.
+- Escudo do Mestre: agentes, combate, investigação, relatórios com prestígio, dados salvos e anotações.
+- Quadro Investigativo sincronizado: fios, fita, marcador, lupa, lanterna, luz negra, maleta com senha, cards escondidos, superfícies, minimapa, exportar/importar.
+- Integrações: Sequencer/JB2A, Paranormal Toolkit e Paranormal FX; ganchos públicos do Dossiê.
+- Correção: efeitos de perícia agora valem nas 5 perícias que têm nome diferente na ficha de Agente (Adestramento, Atletismo, Atualidades, Intuição, Pilotagem).
+- Textos em pt-BR e inglês; 66 testes e 21 simulações no navegador.
+
 ## 0.3.0 (2026-12-17) — bestiário, automação e Argon
 - Bestiário com 96 ameaças dos dois livros (62 criaturas, 21 pessoas, 13 animais), convertidas para o tipo Ameaça do sistema com ataques, resistências, imunidades, vulnerabilidades, sentidos, perícias e página do livro. Importar, colocar na cena ou gerar compêndio.
 - Calculadora de encontro (soma de VD × soma de NEX do grupo).

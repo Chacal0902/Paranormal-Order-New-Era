@@ -2,12 +2,27 @@
 // Efeitos Ativos com chaves flags.op-dossie.*, ataques e dano com modificadores, imunidade,
 // vulnerabilidade e RD extra, durações especiais e o editor de efeitos com autocompletar.
 import { MODULE_ID, T, setting, esc } from "./constants.mjs";
-import { attackMods, adjustCritical, adjustDamageFormula, incomingDamage, bagOf, effectKeys, expiringEffects, SPECIAL_DURATIONS, PHYSICAL } from "../logic/effects.mjs";
+import { attackMods, adjustCritical, adjustDamageFormula, incomingDamage, bagOf, effectKeys, expiringEffects, SPECIAL_DURATIONS, PHYSICAL, canonSkill } from "../logic/effects.mjs";
 import { itemBonuses, doubleMargin } from "../logic/workshop.mjs";
 import { conditionPenalty } from "../logic/conditions.mjs";
 import { spendEffort } from "./resources.mjs";
 
 const isActiveGM = () => (game.users.activeGM ? game.users.activeGM.isSelf : game.user.isGM);
+
+/**
+ * Pontos de extensão (usados pelas regras do Terror Medieval e por outros módulos via API):
+ * test(actor, {skill, attribute}) → {dice, bonus}; attack(actor, item) → {bonus, dice, margin};
+ * afterDamage(actor, {amount, type, before, after, options}) async; presence(actor) → delta de dados.
+ */
+export const EXTENSIONS = { test: [], attack: [], afterDamage: [], presence: [] };
+const safe = (fn, fallback, ...args) => {
+	try {
+		return fn(...args) ?? fallback;
+	} catch (e) {
+		console.error(`${MODULE_ID} | extensão`, e);
+		return fallback;
+	}
+};
 const DialogV2 = () => foundry.applications.api.DialogV2;
 
 /** RD automática de proteções equipadas (Proteção Pesada: RD 2 física, regra do livro). */
@@ -74,8 +89,10 @@ export function tempAttack(item, picked = []) {
 	if (setting("conditionPenalties") && actor.statuses?.size) {
 		penalty = conditionPenalty(actor.statuses, { type: "skill", attribute: atk.attr, skill: atk.skill }).dice;
 	}
-	const extraBonus = mods.bonus + up.attack + picked.reduce((s, p) => s + (p.attack || 0), 0);
-	const extraDice = mods.dice - penalty;
+	const ext = EXTENSIONS.attack.map((fn) => safe(fn, {}, actor, item));
+	const extraBonus = mods.bonus + up.attack + picked.reduce((s, p) => s + (p.attack || 0), 0) + ext.reduce((s, e) => s + (Number(e.bonus) || 0), 0);
+	const extraDice = mods.dice - penalty + ext.reduce((s, e) => s + (Number(e.dice) || 0), 0);
+	mods.margin += ext.reduce((s, e) => s + (Number(e.margin) || 0), 0);
 	const saved = { bonus: atk.bonus, critical: sys.critical, attr: actor.system.attributes?.[atk.attr]?.value };
 	if (extraBonus) atk.bonus = String((Number(atk.bonus) || 0) + extraBonus);
 	let crit = adjustCritical(sys.critical, { margin: mods.margin + up.margin, mult: mods.mult + up.mult });
@@ -192,8 +209,18 @@ export function registerDamagePipeline() {
 			const label = r.notes.map((n) => T(`OPD.auto.${n}`)).join(", ");
 			ui.notifications.info(`${this.name}: ${label}`);
 		}
+		const pvKey = this.type === "agent" ? "system.PV.value" : "system.attributes.hp.value";
+		const before = Number(foundry.utils.getProperty(this, pvKey)) || 0;
 		const res = await orig.call(this, r.amount, { ...options, extraRD: (options.extraRD || 0) + r.extraRD });
+		const after = Number(foundry.utils.getProperty(this, pvKey)) || 0;
 		if (r.amount > 0) await expireOn(this, "isDamaged", { local: true });
+		for (const fn of EXTENSIONS.afterDamage) {
+			try {
+				await fn(this, { amount: Math.max(0, before - after), raw: r.amount, type, before, after, options });
+			} catch (e) {
+				console.error(`${MODULE_ID} | afterDamage`, e);
+			}
+		}
 		return res;
 	};
 }
@@ -201,12 +228,19 @@ export function registerDamagePipeline() {
 /* ---------------- Testes: bônus de efeitos e dados de ameaças ---------------- */
 
 /** Dados extras e bônus de efeitos + dados do livro para ameaças. Usado pelo hook de testes. */
-export function testAdjust(actor, { skill, attribute } = {}) {
+export function testAdjust(actor, { skill: rawSkill, attribute } = {}) {
+	const skill = rawSkill ? canonSkill(rawSkill) : rawSkill;
 	const bag = actorBag(actor);
 	const dice = (Number(bag.dice?.all) || 0) + (skill ? Number(bag.dice?.[skill]) || 0 : 0) + (attribute ? Number(bag.dice?.attr?.[attribute]) || 0 : 0);
 	const bonus = skill ? (Number(bag.bonus?.all) || 0) + (Number(bag.bonus?.[skill]) || 0) : 0;
-	const override = actor?.type === "threat" && skill ? actor.getFlag(MODULE_ID, "bookDice")?.[skill] : undefined;
-	return { dice, bonus, override: override ?? null };
+	const override = actor?.type === "threat" && skill ? actor.getFlag(MODULE_ID, "bookDice")?.[rawSkill] : undefined;
+	let d = dice, b = bonus;
+	for (const fn of EXTENSIONS.test) {
+		const e = safe(fn, {}, actor, { skill, attribute });
+		d += Number(e.dice) || 0;
+		b += Number(e.bonus) || 0;
+	}
+	return { dice: d, bonus: b, override: override ?? null };
 }
 
 /* ---------------- Durações especiais ---------------- */

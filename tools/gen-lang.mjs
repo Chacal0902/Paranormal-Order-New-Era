@@ -1,5 +1,31 @@
 import fs from "node:fs";
+import path from "node:path";
 import { CONDITIONS } from "../scripts/logic/conditions.mjs";
+import { ptExtra, en as enV04 } from "./lang-v04.mjs";
+
+/** Lê as chamadas L("chave", "texto") e t("chave", "texto") de scripts/ (textos v0.4+). */
+function extractL() {
+  const files = [];
+  const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (p.endsWith(".mjs")) files.push(p); } };
+  walk("scripts");
+  const re = /\b(?:L|t)\(\s*([`"])([\w.]+)\1\s*,\s*("(?:[^"\\]|\\.)*")/g;
+  const out = {};
+  for (const f of files) {
+    const s = fs.readFileSync(f, "utf8");
+    let m;
+    while ((m = re.exec(s))) if (!/^(op|OPD)\./.test(m[2]) && m[2] !== "chave") out[m[2]] ??= JSON.parse(m[3]);
+  }
+  return out;
+}
+const setFlat = (obj, key, val, overwrite = false) => {
+  const ks = key.split(".");
+  let o = obj;
+  for (const k of ks.slice(0, -1)) {
+    if (typeof o[k] !== "object" || o[k] === null) o[k] = {};
+    o = o[k];
+  }
+  if (overwrite || o[ks.at(-1)] === undefined) o[ks.at(-1)] = val;
+};
 const pt = {
   sheetName: "Dossiê (Ordem Paranormal)", confidential: "Confidencial", fileTag: "Ordo Realitas · Arquivo de Agente",
   add: "Adicionar", adjustHint: "Clique: ±1 · Shift: ±5", apply: "Aplicar", attack: "Atacar", attributes: "Atributos",
@@ -196,5 +222,10 @@ Object.assign(en.settings, {
 
 pt.cond = Object.fromEntries(CONDITIONS.map((c) => [c.id, c.pt]));
 en.cond = Object.fromEntries(CONDITIONS.map((c) => [c.id, c.en]));
+const fromCode = extractL();
+for (const [k, v] of Object.entries({ ...fromCode, ...ptExtra })) setFlat(pt, k, v);
+for (const [k, v] of Object.entries(enV04)) setFlat(en, k, v, true);
+const missingEn = Object.keys({ ...fromCode, ...ptExtra }).filter((k) => !(k in enV04));
+if (missingEn.length) console.warn("Sem tradução inglesa:", missingEn.join(", "));
 fs.writeFileSync("lang/pt-BR.json", JSON.stringify({ OPD: pt }, null, 2));
 fs.writeFileSync("lang/en.json", JSON.stringify({ OPD: en }, null, 2));

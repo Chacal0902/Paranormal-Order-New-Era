@@ -1,8 +1,8 @@
 {
   "id": "op-dossie",
   "title": "Ordem Paranormal: Dossiê",
-  "description": "Módulo de melhorias para o sistema Ordem Paranormal: ficha de Agente nova, gasto automático de PE/PD, condições do livro no token, rituais e bestiário dos livros, automação de efeitos e dano, Oficina de modificações e maldições, interlúdio e HUD do Argon.",
-  "version": "0.3.0",
+  "description": "Módulo de melhorias para o sistema Ordem Paranormal: ficha de Agente nova, criação de agentes e ameaças no estilo do C.R.I.S., Escudo do Mestre, Quadro Investigativo sincronizado, suplemento Terror Medieval, gasto automático de PE/PD, condições, rituais e bestiário dos livros, automação de efeitos e dano, Oficina e HUD do Argon.",
+  "version": "0.4.0",
   "authors": [
     {
       "name": "Renan"
@@ -28,6 +28,26 @@
         "id": "enhancedcombathud",
         "type": "module",
         "reason": "HUD de combate: o Dossiê traz o adaptador de Ordem Paranormal (PV/SAN/PE, ações do livro, rituais e condições)."
+      },
+      {
+        "id": "sequencer",
+        "type": "module",
+        "reason": "Efeitos visuais do Terror Medieval (Portas da Morte, lesões, Teste da Mente)."
+      },
+      {
+        "id": "JB2A_DnD5e",
+        "type": "module",
+        "reason": "Animações usadas pelos efeitos visuais (versão grátis do JB2A)."
+      },
+      {
+        "id": "paranormal-toolkit",
+        "type": "module",
+        "reason": "Convive com o Dossiê; os dois se complementam."
+      },
+      {
+        "id": "paranormal-fx",
+        "type": "module",
+        "reason": "Se ativo, o Dossiê deixa as animações por conta dele."
       }
     ]
   },
@@ -35,7 +55,8 @@
     "scripts/main.mjs"
   ],
   "styles": [
-    "styles/op-dossie.css"
+    "styles/op-dossie.css",
+    "styles/op-dossie-v04.css"
   ],
   "languages": [
     {
@@ -51,6 +72,7 @@
   ],
   "url": "https://github.com/Chacal0902/Paranormal-Order-New-Era",
   "manifest": "https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/latest/download/module.json",
-  "download": "https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/download/v0.3.0/op-dossie.zip",
-  "bugs": "https://github.com/Chacal0902/Paranormal-Order-New-Era/issues"
+  "download": "https://github.com/Chacal0902/Paranormal-Order-New-Era/releases/download/v0.4.0/op-dossie.zip",
+  "bugs": "https://github.com/Chacal0902/Paranormal-Order-New-Era/issues",
+  "socket": true
 }

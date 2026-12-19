@@ -1,7 +1,10 @@
 // Bestiário: as ameaças dos livros prontas para importar, Presença Perturbadora automática,
 // calculadora de encontro e painel extra na ficha de Ameaça do sistema.
 import { MODULE_ID, T, setting, withoutSanity, esc } from "./constants.mjs";
-import { THREATS, toThreatData, findThreat, diceLabel, encounterDifficulty, normalize } from "../logic/threat-data.mjs";
+import { THREATS, toThreatData, findThreat, diceLabel, encounterDifficulty, normalize, bookLabel } from "../logic/threat-data.mjs";
+
+import { EXTENSIONS } from "./automation.mjs";
+import { adjustPresenceDice } from "../logic/medieval.mjs";
 
 const DialogV2 = () => foundry.applications.api.DialogV2;
 const formObject = (form) => new foundry.applications.ux.FormDataExtended(form).object;
@@ -69,7 +72,7 @@ export async function bestiary() {
       <input type="search" name="_q" placeholder="${T("OPD.bestiary.search")}" />
       <select name="_e"><option value="">${T("OPD.grimoire.allElements")}</option>${["blood", "death", "knowledge", "energy", "fear"].map((e) => `<option value="${e}">${elLabel(e)}</option>`).join("")}</select>
       <select name="_t"><option value="">${T("OPD.bestiary.allTypes")}</option>${["creature", "person", "animal"].map((t) => `<option value="${t}">${typeLabel(t)}</option>`).join("")}</select>
-      <select name="_b"><option value="">${T("OPD.bestiary.allBooks")}</option><option value="LR">LR</option><option value="SaH">SaH</option></select>
+      <select name="_b"><option value="">${T("OPD.bestiary.allBooks")}</option><option value="LR">LR</option><option value="SaH">SaH</option><option value="TM">${T("OPD.medieval.bookShort")}</option></select>
     </div>`;
 	const enc = `<div class="opd-encounter"><span>${T("OPD.bestiary.party")}: <input type="text" name="_nex" value="${party.map((p) => p.nex).join(", ")}" placeholder="10, 10, 10, 10" /></span>
       <span class="opd-enc-out" data-opd-enc></span></div>`;
@@ -117,7 +120,7 @@ export async function bestiary() {
 }
 
 /** Coloca os tokens no centro da vista atual, lado a lado. */
-async function placeTokens(actors) {
+export async function placeTokens(actors) {
 	const grid = canvas.grid.size;
 	const { x, y } = canvas.stage.pivot;
 	const tokens = [];
@@ -134,8 +137,10 @@ async function placeTokens(actors) {
 
 /** Mensagem com o teste de Vontade e o botão de dano mental. */
 export async function disturbingPresence(threat) {
-	const pp = threat?.system?.disturbingPresence;
-	if (!pp?.dt) return ui.notifications.warn(T("OPD.presence.none"));
+	const base = threat?.system?.disturbingPresence;
+	if (!base?.dt) return ui.notifications.warn(T("OPD.presence.none"));
+	const delta = EXTENSIONS.presence.reduce((s, fn) => s + (Number(fn(threat)) || 0), 0);
+	const pp = { ...base, mentalDamage: adjustPresenceDice(base.mentalDamage, delta) };
 	const imm = pp.immuneNex ? T("OPD.presence.immune", { nex: pp.immuneNex }) : "";
 	const content = `<div class="opd-chat presence">
       <header><i class="fas fa-eye"></i> ${T("OPD.presence.title", { name: esc(threat.name) })}</header>
@@ -222,7 +227,7 @@ export function registerThreatPanel() {
       <div class="opd-tp-row">
         <span class="opd-tp-vd">VD <strong>${sys.attributes?.vd?.value ?? 0}</strong></span>
         ${(sys.elements?.main ? [sys.elements.main, ...String(sys.elements.others || "").split(/,\s*/)] : []).filter(Boolean).map((e) => `<span class="opd-tp-el el-${e}">${elLabel(e)}</span>`).join("")}
-        ${t ? `<span class="opd-tp-src">${t.book === "SaH" ? "Sobrevivendo ao Horror" : "Livro de Regras"} p. ${t.page}</span>` : ""}
+        ${t ? `<span class="opd-tp-src">${bookLabel(t.book)} p. ${t.page}</span>` : ""}
         ${f.boss ? `<span class="opd-tp-boss"><i class="fas fa-crown"></i> ${T("OPD.bestiary.boss")}</span>` : ""}
       </div>
       <div class="opd-tp-row">

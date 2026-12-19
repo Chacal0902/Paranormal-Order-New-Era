@@ -6,12 +6,12 @@ import { testMods, attackMods, adjustCritical, adjustDamageFormula, incomingDama
 import { itemBonuses, actorChanges, doubleMargin, upgradesFor, itemKind, MODIFICATIONS, CURSES } from "../scripts/logic/workshop.mjs";
 
 test("bestiário: todas as ameaças dos dois livros com números completos", () => {
-	assert.equal(THREATS.length, 96);
+	assert.equal(THREATS.filter((t) => t.book !== "TM").length, 96);
 	assert.equal(THREATS.filter((t) => t.book === "LR").length, 65);
-	assert.equal(THREATS.filter((t) => t.type === "creature").length, 62);
+	assert.equal(THREATS.filter((t) => t.type === "creature" && t.book !== "TM").length, 62);
 	const ids = new Set(THREATS.map((t) => t.id));
 	assert.equal(ids.size, THREATS.length, "ids únicos");
-	for (const t of THREATS) {
+	for (const t of THREATS.filter((x) => x.book !== "TM")) {
 		assert.ok(t.hp > 0, `${t.name} PV`);
 		assert.ok(t.page > 0, `${t.name} página`);
 		assert.ok(["creature", "person", "animal"].includes(t.type), `${t.name} tipo`);
@@ -22,7 +22,7 @@ test("bestiário: todas as ameaças dos dois livros com números completos", () 
 		for (const a of t.actions) for (const k of a.attacks) assert.match(k.damage, /^\d+d\d+([+-]\d+)?$|^\d+$/, `${t.name}: ${k.name}`);
 	}
 	// sem texto descritivo do livro nos dados
-	const json = JSON.stringify(THREATS);
+	const json = JSON.stringify(THREATS.filter((x) => x.book !== "TM"));
 	assert.ok(json.length < 100000);
 	assert.ok(!/@[a-z0-9-]+\.(com|br)/i.test(json));
 });

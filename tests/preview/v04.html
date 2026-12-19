@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Dossiê v0.4</title>
+<link rel="stylesheet" href="/styles/op-dossie-v04.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #333; font-family: system-ui, sans-serif; }
+  .opd-window { position: absolute; inset: 10px; display: flex; flex-direction: column; border: 1px solid #000; box-shadow: 0 0 20px #000; }
+  .opd-window header { background: linear-gradient(90deg, #0d0b0e, #2a0c12 60%, #0d0b0e); color: #ece6dd; padding: 6px 10px; font-weight: bold; }
+  .opd-window .window-content { flex: 1; min-height: 0; background: #141216; color: #ece6dd; }
+  .fas { font-style: normal; display: inline-block; min-width: .8em; }
+  .fas::before { content: "◆"; font-size: .8em; }
+</style></head>
+<body>
+<section class="application opd-window"><header id="title"></header><div class="window-content"><div class="opd-window-body" id="root"></div></div></section>
+<script type="module">
+import { mountBoard } from "/scripts/ui/board-view.mjs";
+import { mountWizard } from "/scripts/ui/wizard-view.mjs";
+import { mountThreatCreator, formFromThreat } from "/scripts/ui/threat-view.mjs";
+import { mountShield } from "/scripts/ui/shield-view.mjs";
+import { applyOp, emptyBoard, hashCode, playerView } from "/scripts/logic/board.mjs";
+import { THREATS } from "/scripts/logic/threat-data.mjs";
+import { SKILL_LIST } from "/scripts/logic/creator.mjs";
+import { ORIGINS, TRILHAS } from "/scripts/data/medieval.mjs";
+
+const q = new URLSearchParams(location.search);
+const view = q.get("view") ?? "board";
+const root = document.getElementById("root");
+const log = (window.__log = []);
+document.getElementById("title").textContent = { board: "Quadro Investigativo", wizard: "Criar Agente", threat: "Criar Ameaça", shield: "Escudo do Mestre" }[view];
+
+const PT = { acrobatics: "Acrobacia", animalHandling: "Adestramento", arts: "Artes", athletics: "Atletismo", currentEvents: "Atualidades", sciences: "Ciências", crime: "Crime", diplomacy: "Diplomacia", deception: "Enganação", resilience: "Fortitude", stealth: "Furtividade", initiative: "Iniciativa", intimidation: "Intimidação", insight: "Intuição", investigation: "Investigação", fighting: "Luta", medicine: "Medicina", occultism: "Ocultismo", perception: "Percepção", piloting: "Pilotagem", aim: "Pontaria", profession: "Profissão", reflexes: "Reflexos", religion: "Religião", survival: "Sobrevivência", tactics: "Tática", technology: "Tecnologia", will: "Vontade" };
+
+if (view === "board") {
+  let s = emptyBoard("Caso do Mosteiro");
+  const add = (card) => (s = applyOp(s, { type: "add", card }));
+  add({ id: "a", kind: "photo", title: "Irmã Agnes", x: 60, y: 60, w: 200, h: 230, img: "/tests/preview/portrait.svg" });
+  add({ id: "b", kind: "note", title: "Sino", text: "O sino toca sozinho às 3h.\nNinguém sobe na torre.", x: 340, y: 90, color: "#f6e27a", mark: "#ff9bd2" });
+  add({ id: "c", kind: "clue", title: "Diário", text: "Página arrancada: 'a chave está sob o altar'", secret: "ELA NUNCA MORREU", x: 330, y: 330, w: 240, h: 170 });
+  add({ id: "d", kind: "lock", title: "Maleta do Abade", text: "Mapa das catacumbas", x: 640, y: 120, lock: { hash: hashCode("1347"), hint: "Ano da peste" } });
+  add({ id: "e", kind: "note", title: "Escondido", text: "Só o mestre vê", x: 650, y: 360, hidden: true, color: "#9bc1bc", tape: true });
+  s = applyOp(s, { type: "link", link: { from: "a", to: "b" } });
+  s = applyOp(s, { type: "link", link: { from: "b", to: "c", color: "#1f4e9c" } });
+  s = applyOp(s, { type: "link", link: { from: "c", to: "d" } });
+  const gm = q.get("gm") !== "0";
+  window.__board = mountBoard(root, { state: gm ? s : playerView(s), isGM: gm, view: { x: 0, y: 0, z: 1 }, onOp: (op) => log.push(op), onError: (m) => log.push({ error: m }), onExport: (j) => log.push({ export: j.length }) });
+} else if (view === "wizard") {
+  const origins = [
+    { id: "academico", name: "Acadêmico", source: "Livro de Regras", skills: ["sciences", "investigation"], desc: "<p>Exemplo de origem do sistema.</p>" },
+    { id: "agente-de-saude", name: "Agente de Saúde", source: "Livro de Regras", skills: ["insight", "medicine"] },
+    ...ORIGINS.map((o) => ({ id: `tm:${o.id}`, name: o.name, source: "Terror Medieval", skills: o.skills, power: o.power })),
+  ];
+  const classes = ["combatente", "especialista", "ocultista", "sobrevivente"].map((key) => ({ key, name: key[0].toUpperCase() + key.slice(1), trilhas: TRILHAS.filter((t) => t.class === key).map((t) => ({ id: `tm:${t.id}`, name: t.name, source: "Terror Medieval" })) }));
+  window.__wiz = mountWizard(root, { origins, classes, skillLabels: PT, skillKeys: SKILL_LIST, affinities: [["blood", "Sangue"], ["death", "Morte"], ["knowledge", "Conhecimento"], ["energy", "Energia"]], onFinish: async (f) => log.push({ finish: f }), onCancel: () => log.push("cancel") });
+} else if (view === "threat") {
+  const base = q.get("base");
+  window.__threat = mountThreatCreator(root, { initial: base ? formFromThreat(THREATS.find((t) => t.id === base)) : null, onCreate: async (f) => log.push({ create: f }), onCancel: () => log.push("cancel"), onImport: (cb) => cb(formFromThreat(THREATS.find((t) => t.id === "tm-carniceiro") ?? THREATS.at(-1))) });
+} else {
+  const data = {
+    agents: [
+      { id: "a1", name: "Adriella", img: "/tests/preview/portrait.svg", nex: 65, cls: "Especialista", player: "Bia", pv: { value: 31, max: 52 }, san: { value: 22, max: 40 }, pe: { value: 9, max: 26 }, defense: 19, perception: "+10", will: "+5", stress: 18, conditions: ["Abalado"] },
+      { id: "a2", name: "Bezalel", img: "/tests/preview/portrait.svg", nex: 65, cls: "Ocultista", player: "Leo", pv: { value: 0, max: 30 }, san: { value: 45, max: 60 }, pe: { value: 30, max: 40 }, defense: 15, perception: "+5", will: "+15", stress: 15, conditions: [], dying: true },
+      { id: "a3", name: "Cael", img: "/tests/preview/portrait.svg", nex: 65, cls: "Especialista", player: "Rui", pv: { value: 48, max: 48 }, san: { value: 30, max: 40 }, pe: { value: 20, max: 26 }, defense: 17, perception: "+5", will: "+5", stress: 10, conditions: [] },
+    ],
+    combat: { round: 2, combatants: [
+      { id: "k1", name: "Carniceiro", img: "/tests/preview/icon.svg", initiative: 24, type: "threat", hp: { value: 120, max: 200 }, current: true },
+      { id: "k2", name: "Adriella", img: "/tests/preview/portrait.svg", initiative: 19, type: "agent", hp: { value: 31, max: 52 } },
+      { id: "k3", name: "Espectro Escudeiro", img: "/tests/preview/icon.svg", initiative: 11, type: "threat", hp: { value: 0, max: 30 }, defeated: true },
+    ] },
+    boards: [{ id: "j1", name: "Caso do Mosteiro", cards: 5 }],
+    reports: [{ id: "r1", name: "Missão 1: A Vila Silenciosa" }],
+    dice: [{ name: "Dano do Carniceiro", formula: "4d10+10", blind: true }, { name: "Presença", formula: "3d6" }],
+    notes: { general: "Lembrar: a luz da capela apaga na 3ª rodada." },
+    clues: [{ title: "Pegadas descalças", text: "Saem do rio e vão até a capela.", dt: 20, skill: "Percepção", found: true }],
+  };
+  window.__shield = mountShield(root, { data, today: "19/12/2026", onSave: (p) => log.push({ save: p }), onReport: (r, html) => log.push({ report: r, html }), onRoll: (x) => log.push({ roll: x }), onAdjust: (...a) => log.push({ adjust: a }), onCombat: (...a) => log.push({ combat: a }), onError: (m) => log.push({ error: m }), onBoard: (id) => log.push({ board: id }), onClueToBoard: (c) => log.push({ clue: c }) });
+}
+window.__ready = true;
+</script></body></html>

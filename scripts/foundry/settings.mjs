@@ -1,5 +1,7 @@
 import { MODULE_ID } from "./constants.mjs";
 import { DEFAULT_REST_MULT } from "../logic/rules.mjs";
+import { registerShieldSettings } from "./shield.mjs";
+import { registerMedievalSettings } from "./medieval.mjs";
 
 export function registerSettings() {
   const reg = (key, data) => game.settings.register(MODULE_ID, key, { scope: "world", config: true, ...data });
@@ -21,6 +23,8 @@ export function registerSettings() {
     name: "OPD.settings.restMult", hint: "OPD.settings.restMultHint", type: String,
     default: `${DEFAULT_REST_MULT.poor}/${DEFAULT_REST_MULT.normal}/${DEFAULT_REST_MULT.comfortable}/${DEFAULT_REST_MULT.luxury}`,
   });
+  registerMedievalSettings();
+  registerShieldSettings();
 }
 
 export function restMultipliers() {

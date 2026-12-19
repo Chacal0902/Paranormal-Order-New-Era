@@ -1,9 +1,41 @@
-# Ordem Paranormal: Dossiê — Guia (v0.3.0)
+# Ordem Paranormal: Dossiê — Guia (v0.4.0)
 
 Módulo de melhorias para o sistema **Ordem Paranormal** (de SouOWendel) no Foundry VTT.
 Funciona por cima do sistema, sem alterar os arquivos dele. Requer Foundry 13 ou 14 e o sistema 8.0+.
 
 ## O que vem nesta versão
+
+### Terror Medieval (novo na 0.4)
+Suporte ao suplemento de fã **Terror Medieval** (OPRPG Toca dos Monstros). Liga em *Configurar Mundo → Módulos → Terror Medieval*; cada regra tem o seu interruptor. O módulo traz só números, nomes, páginas e resumos curtos: o texto completo, as artes e as músicas são do suplemento.
+- **30 criaturas** no Bestiário (filtro "Terror Medieval"), com ataques, resistências, Presença Perturbadora, fases, loot, PE e Enigma de Medo quando o suplemento tem. Variações ficam ligadas à criatura base.
+- **10 rituais** novos no Grimório, **10 trilhas**, **10 origens** e **10 fichas prontas** (NEX 65%).
+- **Luz contra Escuridão:** HUD no topo da tela com o nível de luz da cena (automático pela escuridão da cena ou escolhido pelo mestre). Penalidades e Estresse para agentes, bônus para criaturas, Presença mais forte no escuro.
+- **Portas da Morte:** a 0 PV o agente fica de pé (Enjoado, Alquebrado); cada dano pede Vigor com DT 10 +2 por teste, e qualquer cura encerra. Opcional para ameaças.
+- **Combate Brutal:** escolha no HUD a região mirada (cabeça, tronco, barriga, braços, pernas). O dano gera lesões com condições, tabela d10 e botão "Lesão tratada". Sem mira, o mestre recebe um card para escolher a região.
+- **Estresse no lugar da Sanidade:** perder SAN vira Estresse. Na metade, aviso; no limite, Teste da Mente (Aflição ou Virtude); no dobro, ataque cardíaco. Selo de Estresse na ficha.
+- **Acampamento:** provisões, refeições, pontos de ação, ações de classe e trilha, Encorajamento e chance de emboscada.
+- **Gerador de áreas e missões:** região, terreno, clima, ameaças pelo NEX do grupo, perigos e recompensas pelas tabelas; as 3 missões prontas sorteiam e posicionam as ameaças.
+- **Arsenal Medieval:** itens, artefatos, 28 talismãs (limite de 1, ou 2 a partir de NEX 50%, efeito só quando equipado), armas de trilha, itens manuais e poderes coletivos, com busca.
+- **Tormentos** (vampiro, lobisomem, fada, fantasma) por estágio de NEX e **patentes medievais** (Novato a Campeão).
+
+### Criação no estilo do C.R.I.S. (novo na 0.4)
+- **Criar Agente** (botão no diretório de Atores ou `/agente`): Atributos → Origem → Classe → Toques Finais, com prévia ao vivo de PV, PE, SAN, Defesa e perícias. Lê as origens, classes e trilhas dos compêndios do sistema (Livro de Regras, Sobrevivendo ao Horror, Arquivos Secretos) e do Terror Medieval. Confere pontos de atributo, perícias repetidas (vira uma livre) e quantidade de perícias livres. Cria a ficha com os itens de classe, origem e trilha.
+- **Criar Ameaça** (mestre, `/ameaca`): formulário com botão **Sugerir** que preenche PV, Defesa, testes, Presença e ataque pela mediana das ameaças dos livros para o VD escolhido. Ações, habilidades, perícias, resistências, sentidos e Enigma de Medo, com ficha de prévia. Dá para partir de qualquer ameaça do bestiário e editar depois (botão no cabeçalho da ficha).
+- **Escudo do Mestre** (`/escudo`): abas Agentes (barras e ajuste rápido de PV/SAN/PE, condições, Estresse), Combate (iniciativa, próximo turno, adicionar tokens, derrotado), Investigação (quadros e pistas com DT), Relatórios (vira diário e dá pontos de prestígio aos agentes), Dados (rolagens salvas, só para o mestre ou públicas) e Anotações (Geral, Futuras, Anteriores).
+
+### Quadro Investigativo (novo na 0.4)
+Inspirado no quadro da Hips & Hops. Botão no diretório de Atores e no de Diários, ou `/quadro`. Cada quadro é um diário da pasta "Quadros Investigativos".
+- Notas, pistas, fotos (link, arquivo arrastado ou envio pelo Foundry) e documentos do Foundry arrastados (ator, diário, item), que abrem com clique duplo.
+- Ferramentas: mover (V), fio (C) com cores, fita (T), marcador (M), lupa (L), lanterna (K) e luz negra (B), que revela a "tinta invisível". Girar, redimensionar, duplicar (Ctrl+D), apagar (Del), desfazer do mestre (Ctrl+Z), enquadrar (0), minimapa (Shift+M), zoom na roda do mouse.
+- Superfícies (cortiça, madeira, feltro, escuro) e iluminação (normal, sala escura, transparente).
+- **Maleta com senha:** o mestre define a senha e a dica; o conteúdo só aparece para os jogadores quando alguém acerta.
+- Cards escondidos dos jogadores. O mestre decide se os jogadores podem editar.
+- Tudo sincroniza na hora entre os jogadores; quem grava é o mestre. Exporta e importa em JSON.
+
+### Integrações (novo na 0.4)
+- **Sequencer + JB2A** (opcionais): animações nas Portas da Morte, lesões e Teste da Mente.
+- **Paranormal Toolkit** e **Paranormal FX**: convivem com o Dossiê; com o FX ativo, o Dossiê deixa as animações para ele.
+- Ganchos para outros módulos e macros: `opDossie.deathDoor`, `opDossie.lesion`, `opDossie.mindTest`, `opDossie.boardUnlock`.
 
 ### Ficha nova de Agente ("Dossiê")
 - Cabeçalho de arquivo da Ordem: retrato com carimbo, nome, Origem/Classe/Trilha (clique para abrir; vazio abre o compêndio).
@@ -90,13 +122,15 @@ Com o módulo **Argon - Combat HUD (CORE)** ativo, o Dossiê registra um HUD pr�
 - Botão do coração partido: dano com RD do sistema, dano mental na SAN, perda de PE ou cura.
 
 ## Configurações (Configurar Mundo → Módulos)
-Ficha padrão, gasto automático, limite por rodada, condições no token, penalidades, condições automáticas, lembretes de turno, multiplicadores de descanso, automação de ataque/dano, Presença automática no início do combate, painel de ameaça e HUD do Argon.
+Terror Medieval e cada regra dele, ficha padrão, gasto automático, limite por rodada, condições no token, penalidades, condições automáticas, lembretes de turno, multiplicadores de descanso, automação de ataque/dano, Presença automática no início do combate, painel de ameaça e HUD do Argon.
 
 ## Para macros
 `game.modules.get("op-dossie").api` tem: `spendEffort(actor, custo)`, `castRitual(actor, item)`, `useAbility(actor, item)`, `toggleCondition(actor, id)`, `hurt()`, `interlude()`, `conditionsDialog()`, `bestiary()`, `threats`, `importThreats(lista)`, `buildCompendium()`, `encounterDifficulty(somaVD, [NEX...])`, `presence(ator)`, `applyMental(fórmula)`, `workshop(item)`, `applyUpgrades(item, ids)`, `upgrades`, `effectKeys()`, `quickEffect(...)` e as regras em `rules`.
+Na 0.4: `wizard()`, `threatCreator()`, `shield()`, `boards()`, `board(id)`, `createBoard(nome)`, `createPregens()` e `medieval` (luz, `lesion`, `mindTest`, `campDialog`, `missionDialog`, `arsenal`, `setTorment`, regras e dados do suplemento).
 
 ## Limites conhecidos
 - Testado com Foundry simulado (Node + navegador), ainda não num Foundry real. Se der erro, abra o console (F12) e mande o texto.
 - MidiQOL e DAE não funcionam em Ordem Paranormal (são só de D&D 5e); o motor do Dossiê faz esse papel.
 - Algumas fichas do livro têm habilidades que dependem de narração (ex.: enigmas, efeitos de cena); elas entram como itens com o nome e a página, sem automação.
+- Terror Medieval: as regras de narração (desmembramento, doenças, perigos complexos) aparecem como cards e tabelas, sem automação completa.
 - Ameaças: só Machucado/Morrendo automáticos; a Defesa delas não é alterada pelas condições.

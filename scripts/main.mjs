@@ -11,9 +11,20 @@ import { registerAttackWrappers, registerDamagePipeline, registerDurations, regi
 import { bestiary, importThreats, buildCompendium, disturbingPresence, applyMental, registerPresence, registerThreatPanel } from "./foundry/bestiary.mjs";
 import { workshop, applyUpgrades, registerWorkshopButton } from "./foundry/workshop.mjs";
 import { registerArgon } from "./integrations/argon.mjs";
+import { registerExtras } from "./integrations/extras.mjs";
 import { THREATS, toThreatData, encounterDifficulty } from "./logic/threat-data.mjs";
 import { effectKeys } from "./logic/effects.mjs";
 import { ALL_UPGRADES } from "./logic/workshop.mjs";
+import { registerSocket } from "./foundry/socket.mjs";
+import { registerBoardHooks, openBoard, boardsDialog, createBoard } from "./foundry/board.mjs";
+import { agentWizard, createPregens, createAgentFromForm } from "./foundry/wizard.mjs";
+import { threatCreator, registerThreatCreatorHooks } from "./foundry/threat-creator.mjs";
+import { shield, registerShieldHooks } from "./foundry/shield.mjs";
+import * as medieval from "./foundry/medieval.mjs";
+import * as medievalRules from "./logic/medieval.mjs";
+import * as medievalData from "./data/medieval.mjs";
+import { CATALOG, catalogItem } from "./logic/medieval-items.mjs";
+import { L } from "./foundry/constants.mjs";
 
 function findSystemSheet() {
   const entries = Object.values(CONFIG.Actor.sheetClasses?.agent ?? {});
@@ -54,6 +65,12 @@ Hooks.once("init", () => {
   registerThreatPanel();
   registerWorkshopButton();
   registerArgon();
+  // v0.4: Terror Medieval, quadro investigativo, criação estilo C.R.I.S. e Escudo do Mestre.
+  medieval.registerMedieval();
+  registerExtras();
+  registerBoardHooks();
+  registerThreatCreatorHooks();
+  registerShieldHooks();
 
   foundry.applications.handlebars.loadTemplates([
     `modules/${MODULE_ID}/templates/agent/header.hbs`,
@@ -68,6 +85,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   if (game.system.id !== SYSTEM_ID) return;
+  registerSocket();
   // API para macros: game.modules.get("op-dossie").api
   const pickActor = () => canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
   game.modules.get(MODULE_ID).api = {
@@ -99,21 +117,62 @@ Hooks.once("ready", () => {
     upgrades: ALL_UPGRADES,
     effectKeys,
     quickEffect,
+    // v0.4
+    wizard: agentWizard,
+    createAgentFromForm,
+    createPregens,
+    threatCreator,
+    shield,
+    board: openBoard,
+    boards: boardsDialog,
+    createBoard,
+    medieval: {
+      ...medieval,
+      rules: medievalRules,
+      data: medievalData,
+      catalog: CATALOG,
+      catalogItem,
+    },
   };
 });
 
-// Botão do Bestiário no diretório de Atores (só mestre).
+// Botões no diretório de Atores: Criar Agente e Quadro (todos); Bestiário, Criar Ameaça e Escudo (mestre).
 Hooks.on("renderActorDirectory", (app, html) => {
-  if (game.system.id !== SYSTEM_ID || !game.user.isGM) return;
+  if (game.system.id !== SYSTEM_ID) return;
   const root = html instanceof HTMLElement ? html : html?.[0];
-  if (!root || root.querySelector(".opd-bestiary-btn")) return;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "opd-bestiary-btn";
-  btn.innerHTML = `<i class="fas fa-skull"></i> ${T("OPD.bestiary.title")}`;
-  btn.addEventListener("click", () => bestiary());
-  const target = root.querySelector(".header-actions, .directory-header .action-buttons") ?? root.querySelector(".directory-header") ?? root;
-  target.append(btn);
+  if (!root || root.querySelector(".opd-dir-tools")) return;
+  const bar = document.createElement("div");
+  bar.className = "opd-dir-tools";
+  const add = (cls, icon, label, fn) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = cls;
+    btn.innerHTML = `<i class="fas ${icon}"></i> ${label}`;
+    btn.addEventListener("click", fn);
+    bar.append(btn);
+  };
+  if (game.user.isGM || game.user.can?.("ACTOR_CREATE")) add("opd-wizard-btn", "fa-id-card", L("wizard.title", "Criar Agente"), () => agentWizard());
+  if (game.user.isGM) {
+    add("opd-threat-btn", "fa-skull-crossbones", L("threat.title", "Criar Ameaça"), () => threatCreator());
+    add("opd-bestiary-btn", "fa-skull", T("OPD.bestiary.title"), () => bestiary());
+    add("opd-shield-btn", "fa-shield-halved", L("shield.title", "Escudo do Mestre"), () => shield());
+  }
+  add("opd-boards-btn", "fa-thumbtack", L("board.title", "Quadro Investigativo"), () => boardsDialog());
+  const target = root.querySelector(".directory-header") ?? root;
+  target.append(bar);
+});
+
+// Atalhos no chat: /escudo, /quadro, /agente
+Hooks.on("chatMessage", (log, text) => {
+  if (game.system.id !== SYSTEM_ID) return;
+  const m = text.trim().match(/^\/(escudo|quadro|agente|ameaca|ameaça)\b/i);
+  if (!m) return;
+  const k = m[1].toLowerCase();
+  if (k === "escudo") shield();
+  else if (k === "quadro") boardsDialog();
+  else if (k === "agente") agentWizard();
+  else threatCreator();
+  return false;
 });
 
 // Interlúdio em grupo pelo chat: /interludio

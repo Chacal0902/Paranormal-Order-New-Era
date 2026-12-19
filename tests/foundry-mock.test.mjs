@@ -42,7 +42,7 @@ globalThis.ui = { notifications: { warn: (m) => notes.push(m), info: () => {}, e
 globalThis.ChatMessage = { create: async (d) => chat.push(d), getSpeaker: () => ({}) };
 globalThis.Roll = class { constructor(f) { this.formula = f; } async evaluate() { this.total = 4; return this; } };
 globalThis.foundry = {
-  utils: { deepClone: (o) => structuredClone(o), hasProperty: (o, p) => getP(o, p) !== undefined, setProperty: setP },
+  utils: { deepClone: (o) => structuredClone(o), hasProperty: (o, p) => getP(o, p) !== undefined, setProperty: setP, getProperty: getP },
   documents: { collections: { Actors: { registerSheet: (scope, cls, opts) => registered.push({ scope, cls, opts }) } } },
   applications: {
     handlebars: { loadTemplates: () => {} },

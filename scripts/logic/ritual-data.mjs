@@ -1,10 +1,13 @@
 // Busca e conversão dos dados de rituais para os campos do sistema.
-import { RITUALS } from "../data/rituals.mjs";
+import { RITUALS as BOOK_RITUALS } from "../data/rituals.mjs";
+import { RITUALS_MEDIEVAL } from "../data/medieval.mjs";
+
+/** Rituais dos livros + os 10 do suplemento Terror Medieval (book "TM"). */
+export const RITUALS = [...BOOK_RITUALS, ...RITUALS_MEDIEVAL];
 
 export const normalize = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const INDEX = new Map(RITUALS.map((r) => [normalize(r.name), r]));
 export const findRitual = (name) => INDEX.get(normalize(name)) ?? null;
-export { RITUALS };
 
 const EXEC = { padrao: "default", livre: "free", movimento: "movement", completa: "complete", reacao: "reaction" };
 const RANGE = { pessoal: "personal", toque: "touch", curto: "short", medio: "medium", longo: "long", extremo: "extreme", ilimitado: "unlimited" };
@@ -44,13 +47,14 @@ export function toSystemData(r) {
 
 /** Texto curto de referência (o texto completo fica no livro). */
 export function referenceHtml(r, t = (k) => k) {
-  const book = r.book === "SaH" ? "Sobrevivendo ao Horror" : "Livro de Regras";
+  const book = { SaH: "Sobrevivendo ao Horror", TM: "Terror Medieval (suplemento de fã)" }[r.book] ?? "Livro de Regras";
   const lines = [
     `<p><strong>${r.name}</strong> — ${r.circle}º círculo. <em>${book}${r.page ? `, p. ${r.page}` : ""}</em>.</p>`,
     `<p>Execução: ${r.execution || "—"} · Alcance: ${r.range || "—"} · ${r.target ? `Alvo: ${r.target}` : `Área/Efeito: ${r.area || "—"}`} · Duração: ${r.duration || "—"}${r.resistance ? ` · Resistência: ${r.resistance}` : ""}</p>`,
   ];
-  if (r.student) lines.push(`<p>Discente: +${r.student.extra} PE${r.student.requires ? `, requer ${r.student.requires}º círculo` : ""}${r.student.affinity ? " e afinidade" : ""}.</p>`);
-  if (r.true) lines.push(`<p>Verdadeiro: +${r.true.extra} PE${r.true.requires ? `, requer ${r.true.requires}º círculo` : ""}${r.true.affinity ? " e afinidade" : ""}.</p>`);
+  const only = (f) => (f.only ? ` (só ${f.only})` : "") + (f.note ? ` — ${f.note}` : "");
+  if (r.student) lines.push(`<p>Discente: +${r.student.extra} PE${r.student.requires ? `, requer ${r.student.requires}º círculo` : ""}${r.student.affinity ? " e afinidade" : ""}${only(r.student)}.</p>`);
+  if (r.true) lines.push(`<p>Verdadeiro: +${r.true.extra} PE${r.true.requires ? `, requer ${r.true.requires}º círculo` : ""}${r.true.affinity ? " e afinidade" : ""}${only(r.true)}.</p>`);
   lines.push(`<p><em>Copie aqui o efeito do ritual a partir do livro.</em></p>`);
   return lines.join("");
 }

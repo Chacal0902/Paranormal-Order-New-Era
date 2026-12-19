@@ -22,6 +22,14 @@ export const DAMAGE_TYPES = [
 	"chemicalDamage",
 	"mentalDamage",
 ];
+/**
+ * As fichas de Agente do sistema usam chaves diferentes das de Ameaça em 5 perícias.
+ * Os efeitos usam a chave "canônica" (a da ameaça); canonSkill converte a do agente.
+ */
+export const AGENT_SKILL_KEYS = { animalHandling: "animal", athletics: "athleticism", currentEvents: "relevance", insight: "intuition", piloting: "driving" };
+const _AGENT_TO_CANON = Object.fromEntries(Object.entries(AGENT_SKILL_KEYS).map(([a, b]) => [b, a]));
+export const canonSkill = (k) => _AGENT_TO_CANON[k] ?? k;
+export const agentSkill = (k) => AGENT_SKILL_KEYS[k] ?? k;
 export const PHYSICAL = ["cuttingDamage", "impactDamage", "piercingDamage", "ballisticDamage"];
 export const SKILLS = [
 	"acrobatics",

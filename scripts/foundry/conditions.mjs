@@ -145,6 +145,11 @@ export async function syncThresholds(actor) {
   if (actor.type === "agent") want = thresholdStatuses({ PV: actor.system.PV, SAN: actor.system.SAN, withoutSanity: withoutSanity() });
   else if (actor.type === "threat") want = thresholdStatuses({ PV: actor.system.attributes?.hp, withoutSanity: true });
   else return;
+  // Terror Medieval: Portas da Morte substitui Morrendo e o Estresse substitui Enlouquecendo.
+  const medOn = (k) => { try { return setting("medieval") && setting(k); } catch { return false; } };
+  if (actor.type === "agent" && medOn("medDeathDoor")) want.delete("dying");
+  if (actor.type === "threat" && medOn("medDeathDoorThreats")) want.delete("dying");
+  if (actor.type === "agent" && medOn("medStress")) want.delete("maddening");
   const auto = CONDITIONS.filter((c) => c.auto).map((c) => c.id);
   const sanityOn = actor.type === "agent" && !withoutSanity();
   for (const id of auto) {
