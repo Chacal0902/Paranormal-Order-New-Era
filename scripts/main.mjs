@@ -2,6 +2,7 @@
 import { MODULE_ID, SYSTEM_ID, T, setting } from "./foundry/constants.mjs";
 import { registerSettings } from "./foundry/settings.mjs";
 import { createAgentSheet } from "./foundry/sheet.mjs";
+import { createThreatSheet, registerSheetArt } from "./foundry/threat-sheet.mjs";
 import { registerStatusEffects, patchDerivedData, registerRollPenalties, registerThresholds, registerTurnHooks, toggleCondition, conditionPicker, syncThresholds } from "./foundry/conditions.mjs";
 import { spendEffort, useAbility, castRitual, hurtDialog, interludeDialog, runInterlude, grimoire, sustainRitual, useBonusDie } from "./foundry/resources.mjs";
 import { RITUALS } from "./data/rituals.mjs";
@@ -29,16 +30,33 @@ import { registerWorkflow, runWorkflow, placeArea, requestSave, automationConfig
 import * as workflowRules from "./logic/workflow.mjs";
 import { RITUAL_AUTO } from "./data/ritual-auto.mjs";
 
-function findSystemSheet() {
-  const entries = Object.values(CONFIG.Actor.sheetClasses?.agent ?? {});
-  return (entries.find((e) => e.id === `${SYSTEM_ID}.OrdemActorSheet`) ?? entries.find((e) => e.id?.startsWith(`${SYSTEM_ID}.`)))?.cls ?? null;
+// O Foundry guarda os registerSheet feitos durante o init numa fila e só preenche
+// CONFIG.Actor.sheetClasses depois (DocumentSheetConfig.initializeSheets). Por isso
+// capturamos as classes no momento em que o sistema as registra.
+const systemSheets = {};
+(function captureSystemSheets() {
+  const Actors = globalThis.foundry?.documents?.collections?.Actors;
+  if (!Actors?.registerSheet || Actors.registerSheet.__opdWrapped) return;
+  const original = Actors.registerSheet;
+  const wrapped = function (scope, cls, opts = {}) {
+    if (scope === SYSTEM_ID && cls) for (const t of opts.types ?? []) systemSheets[t] ??= cls;
+    return original.call(this, scope, cls, opts);
+  };
+  wrapped.__opdWrapped = true;
+  Actors.registerSheet = wrapped;
+})();
+
+function findSystemSheet(type, name) {
+  if (systemSheets[type]) return systemSheets[type];
+  const entries = Object.values(CONFIG.Actor.sheetClasses?.[type] ?? {});
+  return (entries.find((e) => e.id === `${SYSTEM_ID}.${name}`) ?? entries.find((e) => e.id?.startsWith(`${SYSTEM_ID}.`)))?.cls ?? null;
 }
 
 Hooks.once("init", () => {
   if (game.system.id !== SYSTEM_ID) return;
   registerSettings();
 
-  const Base = findSystemSheet();
+  const Base = findSystemSheet("agent", "OrdemActorSheet");
   if (Base) {
     const Sheet = createAgentSheet(Base);
     foundry.documents.collections.Actors.registerSheet(MODULE_ID, Sheet, {
@@ -50,6 +68,17 @@ Hooks.once("init", () => {
   } else {
     console.error(`${MODULE_ID} | ficha do sistema não encontrada; a ficha Dossiê não foi registrada.`);
   }
+  const ThreatBase = findSystemSheet("threat", "OrdemThreatSheet");
+  if (ThreatBase) {
+    const ThreatSheet = createThreatSheet(ThreatBase);
+    foundry.documents.collections.Actors.registerSheet(MODULE_ID, ThreatSheet, {
+      types: ["threat"],
+      makeDefault: setting("defaultThreatSheet"),
+      label: "OPD.threatSheetName",
+    });
+    game.modules.get(MODULE_ID).threatSheetClass = ThreatSheet;
+  }
+  registerSheetArt();
 
   const cond = setting("conditions");
   if (cond) {

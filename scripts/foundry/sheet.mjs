@@ -2,6 +2,7 @@
 // e troca o visual e a organização.
 import { MODULE_ID, T, withoutSanity, sysSetting } from "./constants.mjs";
 import { buildAgentView, ATTR_ORDER } from "../logic/viewmodel.mjs";
+import { fileNumber } from "../logic/sheet-doc.mjs";
 import { spentThisRound, useAbility, castRitual, hurtDialog, interludeDialog, resetRound, grimoire, sustainRitual, useBonusDie } from "./resources.mjs";
 import { toggleCondition, conditionBoard, conditionPicker } from "./conditions.mjs";
 import { workshop } from "./workshop.mjs";
@@ -29,8 +30,8 @@ function attrPolygon(attrs) {
 export function createAgentSheet(Base) {
   return class DossierAgentSheet extends Base {
     static DEFAULT_OPTIONS = {
-      classes: ["opd", "opd-agent"],
-      position: { width: 820, height: 900 },
+      classes: ["opd", "opd-agent", "opd-paper"],
+      position: { width: 860, height: 920 },
       actions: {
         opdAdjust: DossierAgentSheet.#adjust,
         opdUseAbility: DossierAgentSheet.#useAbility,
@@ -104,6 +105,7 @@ export function createAgentSheet(Base) {
       context.opdConditionGroups = conditionBoard(actor);
       context.opdElements = ["blood", "death", "knowledge", "energy", "fear"].map((k) => ({ key: k, label: T(`op.elementChoices.${k}`), selected: opd.affinity === k }));
       context.tabs = this._getTabs(options.parts);
+      context.opdFileNo = fileNumber(actor.id, "AG");
       return context;
     }
 

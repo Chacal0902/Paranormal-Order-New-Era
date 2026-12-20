@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (2026-12-20) — fichas como documentos da Ordo
+- Correção importante: a ficha Dossiê nunca era registrada num Foundry real (o Foundry só preenche a lista de fichas depois do init, e o módulo procurava a ficha do sistema nessa lista). Por isso aparecia a ficha cinza do sistema. Agora o módulo pega as fichas no momento em que o sistema as registra.
+- Ficha de Agente nova: papel envelhecido, "Ficha de Agente" com número de arquivo, carimbo CONFIDENCIAL, foto 3×4 presa com clipe, campos preenchidos em "tinta azul" de máquina de escrever, PV/SAN/PE como caixas, NEX como carimbo, abas como orelhas de pasta.
+- Dossiê de Criatura novo (ficha padrão das ameaças): papel escuro manchado na cor do elemento, foto de evidência com fita, nível de ameaça em barras pelo VD, Presença Perturbadora em faixa de perigo, perícias com pontilhado, resistências como etiquetas. Ataques, habilidades, enigmas e efeitos continuam os do sistema.
+- Modos do dossiê (botão ao lado do carimbo): Criatura, Indivíduo Hostil (pessoas) e Aliado (papel claro, carimbo verde, sem Presença se a DT for 0). Ameaças com token amistoso abrem como Aliado.
+- Fontes livres de máquina de escrever (Special Elite, Courier Prime) e texturas próprias geradas pelo módulo.
+- Pacote opcional e privado "Arquivos" com papéis, logo, clipe, fita, sigilos dos elementos e fonte do Arquivos Confidenciais (não vai para o GitHub).
+- Configurações: Dossiê de Criatura como padrão; texturas nas fichas (por usuário).
+- 107 testes e prints das fichas no navegador.
+
 ## 0.5.0 (2026-12-19) — fluxo de automação completo (o "MidiQOL/DAE" de Ordem Paranormal)
 - Ataque que acerta rola o dano sozinho (crítico com o multiplicador da arma; rajadas, um dano por acerto). Se o alvo tem reação (Esquiva/Bloqueio/Contra-ataque), espera a resposta antes de rolar.
 - O mestre ativo aplica o dano sozinho com RD, Bloqueio, imunidade, vulnerabilidade e PV temporários, e manda um card com Desfazer. Danos de tipos misturados também.

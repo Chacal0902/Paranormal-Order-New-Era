@@ -198,7 +198,11 @@
       "medTalismans": "TM: Limite de talismãs",
       "medTalismansHint": "1 talismã equipado (2 a partir de NEX 50%); o efeito só liga quando equipado.",
       "medPatents": "TM: Nomes de patente medievais",
-      "medPatentsHint": "Mostra as patentes do suplemento no lugar das da Ordem."
+      "medPatentsHint": "Mostra as patentes do suplemento no lugar das da Ordem.",
+      "defaultThreatSheet": "Ficha Dossiê de Criatura como padrão",
+      "defaultThreatSheetHint": "Usa o Dossiê de Criatura (com modos Pessoa e Aliado) como ficha padrão das ameaças. Desligue para voltar à ficha do sistema.",
+      "sheetFx": "Texturas nas fichas",
+      "sheetFxHint": "Papel envelhecido, manchas e animações nas fichas. Desligue em computadores fracos."
     },
     "reqCircle": "requer {n}º círculo",
     "reqAffinity": "afinidade",
@@ -805,6 +809,41 @@
     "medieval": {
       "bookShort": "Terror Medieval"
     },
+    "sheet": {
+      "creatureTitle": "Dossiê de Criatura",
+      "stampThreat": "Ameaça",
+      "identification": "Identificação",
+      "photoCreature": "Registro visual",
+      "personTitle": "Registro de Indivíduo Hostil",
+      "stampWanted": "Procurado",
+      "subject": "Indivíduo",
+      "photoPerson": "Foto de arquivo",
+      "allyTitle": "Registro de Aliado",
+      "stampAlly": "Aliado",
+      "contact": "Nome do contato",
+      "photoAlly": "Foto de identificação",
+      "lvl0": "Sem registro",
+      "lvl1": "Baixo",
+      "lvl2": "Moderado",
+      "lvl3": "Alto",
+      "lvl4": "Extremo",
+      "lvl5": "Catastrófico",
+      "org": "Ordo Realitas · Departamento de Ocorrências Paranormais",
+      "file": "Arquivo nº",
+      "modeCreature": "Criatura",
+      "modePerson": "Pessoa",
+      "modeAlly": "Aliado",
+      "modeHint": "Trocar o tipo de documento (Criatura → Pessoa → Aliado)",
+      "vdAlly": "Poder (VD)",
+      "vd": "Nível de ameaça (VD)",
+      "presence": "Presença Perturbadora",
+      "mentalDamage": "Dano mental",
+      "skills": "Perícias",
+      "orgAgent": "Ordo Realitas · Departamento de Operações",
+      "agentTitle": "Ficha de Agente",
+      "agentName": "Nome do Agente",
+      "photoAgent": "Foto 3×4"
+    },
     "remove": "Remover",
     "delete": "Apagar",
     "attr": {
@@ -813,6 +852,7 @@
       "int": "Intelecto",
       "pre": "Presença",
       "vit": "Vigor"
-    }
+    },
+    "threatSheetName": "Dossiê de Criatura (Ordem Paranormal)"
   }
 }

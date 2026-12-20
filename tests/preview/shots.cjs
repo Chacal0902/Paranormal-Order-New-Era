@@ -5,7 +5,7 @@ const path = require("path");
   const scale = Number(process.argv[3] || 1);
   require("fs").mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 860, height: 940 }, deviceScaleFactor: scale });
+  const p = await b.newPage({ viewport: { width: 900, height: 960 }, deviceScaleFactor: scale });
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
   for (const mode of ["normal", "critical", "nosan"]) {

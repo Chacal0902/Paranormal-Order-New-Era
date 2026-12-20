@@ -16,7 +16,7 @@ Requisitos: Foundry VTT 13 ou 14 e o sistema Ordem Paranormal 8.0 ou mais novo. 
 
 ## O que traz
 
-- Ficha nova de Agente ("Dossiê") com barras de PV/SAN/PE, NEX, perícias por grau e abas organizadas.
+- Fichas como documentos da Ordo: Ficha de Agente em papel envelhecido (carimbo, foto com clipe, máquina de escrever) e Dossiê de Criatura escuro, na cor do elemento, com modos Indivíduo Hostil e Aliado.
 - Gasto automático de PE/PD em habilidades e rituais, com limite por rodada.
 - As 39 condições do livro no token, com penalidades em testes, ataques, Defesa e deslocamento.
 - Grimório com os 98 rituais do Livro de Regras e do Sobrevivendo ao Horror.

@@ -1,19 +1,29 @@
-<header class="opd-header">
+<header class="opd-header opd-doc">
+	<div class="opd-doc-top">
+		<div class="opd-doc-logo" aria-hidden="true"></div>
+		<div class="opd-doc-title">
+			<small>{{localize "OPD.sheet.orgAgent"}}</small>
+			<h1>{{localize "OPD.sheet.agentTitle"}}</h1>
+			<small>{{localize "OPD.sheet.file"}} {{opdFileNo}}</small>
+		</div>
+		<div class="opd-doc-stamp-box"><span class="opd-doc-stamp">{{localize "OPD.confidential"}}</span></div>
+	</div>
 	<div class="opd-header-grid">
 		<div class="opd-portrait">
+			<span class="opd-clip" aria-hidden="true"></span>
 			<img src="{{opd.img}}" data-edit="img" data-action="onEditImage" alt="{{opd.name}}" />
-			<span class="opd-stamp">{{localize "OPD.confidential"}}</span>
+			<span class="opd-photo-label">{{localize "OPD.sheet.photoAgent"}}</span>
 			{{#if opd.flags.dying}}<span class="opd-portrait-alert dying">{{localize "OPD.cond.dying"}}</span>{{/if}}
 			{{#if opd.flags.maddening}}<span class="opd-portrait-alert mad">{{localize "OPD.cond.maddening"}}</span>{{/if}}
 		</div>
 
 		<div class="opd-identity">
-			<div class="opd-file-tag">{{localize "OPD.fileTag"}}</div>
+			<label class="opd-field-label">{{localize "OPD.sheet.agentName"}}</label>
 			<input class="opd-name" name="name" type="text" value="{{opd.name}}" placeholder="{{localize 'op.agentNamePlaceholder'}}" />
 			<div class="opd-details">
 				{{#each opdDetails as |d|}}
 					{{#if d.item}}
-						<span class="opd-pill item" data-item-id="{{d.item.id}}" data-document-class="Item">
+						<span class="opd-pill item" data-label="{{d.label}}" data-item-id="{{d.item.id}}" data-document-class="Item">
 							<img src="{{d.item.img}}" alt="" />
 							<a data-action="viewDoc">{{d.item.name}}</a>
 							<a class="opd-pill-x" data-action="deleteDoc" title="{{localize 'op.delete'}}"><i class="fas fa-xmark"></i></a>

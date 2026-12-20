@@ -3,8 +3,9 @@ import path from "node:path";
 import { CONDITIONS } from "../scripts/logic/conditions.mjs";
 import { ptExtra as ptExtra04, en as enV04a } from "./lang-v04.mjs";
 import { ptExtra as ptExtra05, en as enV05 } from "./lang-v05.mjs";
-const ptExtra = { ...ptExtra04, ...ptExtra05 };
-const enV04 = { ...enV04a, ...enV05 };
+import { ptExtra as ptExtra06, en as enV06 } from "./lang-v06.mjs";
+const ptExtra = { ...ptExtra04, ...ptExtra05, ...ptExtra06 };
+const enV04 = { ...enV04a, ...enV05, ...enV06 };
 
 /** Lê as chamadas L("chave", "texto") e t("chave", "texto") de scripts/ (textos v0.4+). */
 function extractL() {

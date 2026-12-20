@@ -1,9 +1,15 @@
-# Ordem Paranormal: Dossiê — Guia (v0.5.0)
+# Ordem Paranormal: Dossiê — Guia (v0.6.0)
 
 Módulo de melhorias para o sistema **Ordem Paranormal** (de SouOWendel) no Foundry VTT.
 Funciona por cima do sistema, sem alterar os arquivos dele. Requer Foundry 13 ou 14 e o sistema 8.0+.
 
 ## O que vem nesta versão
+
+### Fichas como documentos da Ordo (novo na 0.6)
+- **Ficha de Agente:** abre sozinha nos agentes (se ainda abrir a do sistema, clique em *Ficha* no topo da janela e escolha "Dossiê (Ordem Paranormal)" como padrão). Clique na foto para trocar o retrato.
+- **Dossiê de Criatura:** ficha padrão das ameaças. O botão abaixo do carimbo troca o documento: Criatura → Indivíduo Hostil → Aliado. Ameaças com token amistoso já abrem como Aliado.
+- **Arte opcional (privada):** instale o pacote `op-dossie-arquivos` (veja o LEIA-ME dele) para usar os papéis, o logo da Ordo, o clipe, a fita e os sigilos do Arquivos Confidenciais. Sem ele, as fichas usam texturas próprias.
+- Em computador fraco, desligue *Texturas nas fichas* nas configurações do módulo.
 
 ### Fluxo de automação (novo na 0.5)
 O MidiQOL e o DAE só funcionam em D&D 5e, então o Dossiê faz o mesmo papel em Ordem Paranormal:

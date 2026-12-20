@@ -41,6 +41,7 @@ const ctx = {
   opdWeapons: opd.inventory.find((g) => g.type === "armament").items,
   opdConditionGroups: Object.values(groups),
   opdElements: ["blood", "death", "knowledge", "energy", "fear"].map((k) => ({ key: k, label: t(`op.elementChoices.${k}`) })),
+  opdFileNo: "AG-3F9C-12A7",
   tabs: Object.fromEntries(TAB_DEFS_PLAIN.map((d, i) => [d.id, { ...d, group: "primary", cssClass: i === 0 ? "active" : "" }])),
 };
 const part = (name) => Handlebars.compile(fs.readFileSync(path.join(ROOT, "templates/agent", name + ".hbs"), "utf8"));
@@ -48,10 +49,12 @@ let body = part("header")(ctx) + part("tabs")(ctx);
 for (const id of ["skills", "combat", "abilities", "rituals", "inventory"]) body += part(id)({ ...ctx, tab: { cssClass: id === "skills" ? "active" : "" } });
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="${process.env.SYS_CSS || `file://${process.env.SYS_DIR || "/home/user/src/op-system"}/css/ordemparanormal.css`}">
 <link rel="stylesheet" href="../../styles/op-dossie.css">
-<style>body{margin:0;background:#0a0a0a;padding:16px;font-family:sans-serif}.application{width:820px;height:900px;display:flex;flex-direction:column;border:1px solid #444;border-radius:6px;overflow:hidden}
-.window-header{padding:6px 10px;font-size:13px}</style></head><body>
-<div class="application opd opd-agent ordemparanormal sheet actor"><header class="window-header">${agent.name}</header><section class="window-content">${body}</section></div>
+<link rel="stylesheet" href="../../styles/op-dossie-v06.css">${process.env.OPD_ART ? `<link rel="stylesheet" href="${process.env.OPD_ART}">` : ""}
+<style>body{margin:0;background:#0a0a0a;padding:16px;font-family:sans-serif}.application{width:860px;height:920px;display:flex;flex-direction:column;border:1px solid #444;border-radius:6px;overflow:hidden}
+.window-header{padding:6px 10px;font-size:13px}.window-content{flex:1;display:flex;flex-direction:column}</style></head><body class="system-ordemparanormal ${process.env.OPD_ART ? 'opd-art' : ''}">
+<form class="application ordemparanormal sheet actor themed theme-light opd opd-agent opd-paper"><header class="window-header">${agent.name}</header><section class="window-content">${body}</section></form>
 <script>document.querySelectorAll('[data-action="tab"]').forEach(a=>a.onclick=()=>{document.querySelectorAll('.opd-tab').forEach(x=>x.classList.toggle('active',x===a));document.querySelectorAll('.window-content>.tab').forEach(s=>s.classList.toggle('active',s.dataset.tab===a.dataset.tab))});
 document.querySelector('[data-action="opdFilterSkills"]').onclick=()=>document.querySelector('.application').classList.toggle('opd-only-trained');</script>
 </body></html>`;

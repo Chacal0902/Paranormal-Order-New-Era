@@ -198,7 +198,11 @@
       "medTalismans": "MT: Talisman limit",
       "medTalismansHint": "1 equipped talisman (2 from NEX 50%); its effect only turns on when equipped.",
       "medPatents": "MT: Medieval rank names",
-      "medPatentsHint": "Shows the supplement's ranks instead of the Order's."
+      "medPatentsHint": "Shows the supplement's ranks instead of the Order's.",
+      "defaultThreatSheet": "Creature Dossier as default sheet",
+      "defaultThreatSheetHint": "Uses the Creature Dossier (with Person and Ally modes) as the default threat sheet. Turn off to go back to the system sheet.",
+      "sheetFx": "Sheet textures",
+      "sheetFxHint": "Aged paper, stains and animations on sheets. Turn off on slow computers."
     },
     "reqCircle": "requires circle {n}",
     "reqAffinity": "affinity",
@@ -813,6 +817,42 @@
       "undo": "Undo",
       "emptyArea": "{name}: nobody inside the area.",
       "undone": "Undone."
-    }
+    },
+    "sheet": {
+      "presence": "Disturbing Presence",
+      "mentalDamage": "Mental damage",
+      "skills": "Skills",
+      "orgAgent": "Ordo Realitas · Operations Department",
+      "agentTitle": "Agent File",
+      "agentName": "Agent name",
+      "photoAgent": "ID photo",
+      "creatureTitle": "Creature Dossier",
+      "stampThreat": "Threat",
+      "identification": "Identification",
+      "photoCreature": "Visual record",
+      "personTitle": "Hostile Individual Record",
+      "stampWanted": "Wanted",
+      "subject": "Individual",
+      "photoPerson": "File photo",
+      "allyTitle": "Ally Record",
+      "stampAlly": "Ally",
+      "contact": "Contact name",
+      "photoAlly": "ID photo",
+      "lvl0": "No record",
+      "lvl1": "Low",
+      "lvl2": "Moderate",
+      "lvl3": "High",
+      "lvl4": "Extreme",
+      "lvl5": "Catastrophic",
+      "org": "Ordo Realitas · Paranormal Incidents Department",
+      "file": "File no.",
+      "modeCreature": "Creature",
+      "modePerson": "Person",
+      "modeAlly": "Ally",
+      "modeHint": "Switch document type (Creature → Person → Ally)",
+      "vdAlly": "Power (VD)",
+      "vd": "Threat level (VD)"
+    },
+    "threatSheetName": "Creature Dossier (Paranormal Order)"
   }
 }

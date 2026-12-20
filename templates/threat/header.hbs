@@ -1,0 +1,137 @@
+<section class="{{actor.type}} threat flexcol opd-doc opd-doc-{{opdDoc.mode}} el-{{opdDoc.element}}" id="threat" autocomplete="off">
+	<div class="opd-doc-watermark" aria-hidden="true"></div>
+
+	<!-- TÍTULO DO DOCUMENTO -->
+	<div class="opd-doc-top">
+		<div class="opd-doc-logo" aria-hidden="true"></div>
+		<div class="opd-doc-title">
+			<small>{{opdDoc.org}}</small>
+			<h1>{{opdDoc.title}}</h1>
+			<small>{{opdDoc.fileLabel}} {{opdDoc.fileNo}}</small>
+		</div>
+		<div class="opd-doc-stamp-box">
+			<span class="opd-doc-stamp">{{opdDoc.stamp}}</span>
+			<a class="opd-doc-mode" data-action="opdSheetMode" data-tooltip="{{opdDoc.modeHint}}"><i class="fas {{opdDoc.modeIcon}}"></i> {{opdDoc.modeLabel}}</a>
+		</div>
+	</div>
+
+	<!-- IDENTIFICAÇÃO -->
+	<header class="threat-header opd-doc-ident">
+		<figure class="opd-evidence">
+			<span class="opd-tape tl" aria-hidden="true"></span><span class="opd-tape br" aria-hidden="true"></span>
+			<img class="threat-profile-img" src="{{actor.img}}" data-edit="img" data-action="onEditImage" title="{{actor.name}}" />
+			<figcaption>{{opdDoc.photoLabel}}</figcaption>
+		</figure>
+
+		<div class="identity-info opd-form">
+			<div class="opd-row name-row">
+				<label>{{opdDoc.nameLabel}}</label>
+				<input class="opd-name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'op.threatName'}}" />
+			</div>
+			<div class="opd-row-grid">
+				<div class="opd-row"><label>{{localize "op.type"}}</label>
+					<select name="system.details.creatureType">{{selectOptions threatTypes selected=system.details.creatureType localize=true}}</select></div>
+				<div class="opd-row"><label>{{localize "op.element"}}</label>
+					<select name="system.elements.main">{{selectOptions elements selected=system.elements.main localize=true}}</select></div>
+				<div class="opd-row"><label>{{localize "op.size"}}</label>
+					<select name="system.size">{{selectOptions threatSizes selected=system.size localize=true}}</select></div>
+				<div class="opd-row"><label>{{localize "op.deslocamento"}}</label>
+					<input type="text" name="system.attributes.movement.walk" value="{{system.attributes.movement.walk}}" data-dtype="Number" /><span class="unit">m</span></div>
+			</div>
+
+			<div class="opd-vitals">
+				<div class="opd-vital opd-vital-hp {{#if opdDoc.hpLow}}low{{/if}}" style="--pct: {{opdDoc.hpPct}}%">
+					<label>{{localize "op.PV"}}</label>
+					<div class="opd-vital-values">
+						<input type="text" name="system.attributes.hp.value" value="{{system.attributes.hp.value}}" data-dtype="Number" />
+						<span class="sep">/</span>
+						<input type="text" name="system.attributes.hp.max" value="{{system.attributes.hp.max}}" data-dtype="Number" />
+					</div>
+					<div class="opd-vital-bar"><div class="fill"></div></div>
+				</div>
+				<div class="opd-vital opd-vital-def">
+					<label>{{localize "op.defense"}}</label>
+					<input type="text" name="system.defense.value" value="{{system.defense.value}}" data-dtype="Number" />
+				</div>
+			</div>
+		</div>
+
+		<div class="opd-threat-level" data-tooltip="{{localize 'op.VD'}}">
+			<label>{{opdDoc.vdLabel}}</label>
+			<input type="number" name="system.attributes.vd.value" value="{{system.attributes.vd.value}}" data-dtype="Number" />
+			<span class="opd-threat-meter" style="--lvl: {{opdDoc.vdLevel}}">{{#each opdDoc.vdBars}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span>
+			<small>{{opdDoc.vdText}}</small>
+		</div>
+	</header>
+
+	<div class="opd-tp-slot"></div>
+
+	<section class="threat-body opd-doc-body">
+		<div class="opd-doc-cols">
+			<div class="opd-doc-col">
+				{{#unless opdDoc.hidePresence}}
+				<div class="opd-presence">
+					<h3><i class="fas fa-eye"></i> {{localize "OPD.sheet.presence"}}</h3>
+					<div class="opd-presence-stats">
+						<div><label>DT</label><input type="number" name="system.disturbingPresence.dt" value="{{system.disturbingPresence.dt}}" placeholder="0" /></div>
+						<div><label>{{localize "OPD.sheet.mentalDamage"}} <i class="fa-solid fa-brain rollable pointer" data-action="onRollMentalDamage"></i></label>
+							<input type="text" name="system.disturbingPresence.mentalDamage" value="{{system.disturbingPresence.mentalDamage}}" placeholder="2d6" /></div>
+					</div>
+				</div>
+				{{/unless}}
+
+				<h3 class="opd-doc-h">{{localize "OPD.attributes"}}</h3>
+				<div class="opd-doc-attrs">
+					{{#each opdDoc.attrs as |a|}}
+						<div class="opd-doc-attr">
+							<label class="rollable pointer" data-action="onRollAttributeTest" data-rollType="attribute" data-key="{{a.key}}" title="{{a.title}}">{{a.short}}</label>
+							<input type="text" name="system.attributes.{{a.key}}.value" value="{{a.value}}" data-dtype="Number" />
+						</div>
+					{{/each}}
+				</div>
+
+				<h3 class="opd-doc-h config-header">
+					<a class="config-button" data-action="openResistanceConfig" title="{{localize 'op.resistancesTitle'}}"><i class="fas fa-shield-alt"></i> {{localize "op.resistances"}} <i class="fas fa-cog"></i></a>
+				</h3>
+				<div class="tags-grid opd-doc-tags">
+					{{#each viewResistances as |res|}}{{#if res.isVisible}}
+						<span class="threat-tag {{#if res.immune}}immune{{/if}} {{#if res.vulnerable}}vulnerable{{/if}}" title="{{res.translatedLabel}}">
+							<span class="tag-label">{{res.translatedLabel}}</span>
+							{{#if (gt res.value 0)}}<b>{{res.value}}</b>{{/if}}
+							{{#if res.immune}}<i class="fas fa-shield-alt"></i>{{/if}}
+							{{#if res.vulnerable}}<i class="fas fa-heart-broken"></i>{{/if}}
+						</span>
+					{{/if}}{{/each}}
+				</div>
+
+				<h3 class="opd-doc-h config-header">
+					<a class="config-button" data-action="openTraitsConfig" title="{{localize 'op.traitsTitle'}}"><i class="fa-solid fa-list"></i> {{localize "op.traitsLabel"}} <i class="fas fa-cog"></i></a>
+				</h3>
+				<div class="tags-grid opd-doc-tags">
+					{{#each viewTraits as |trait|}}{{#if trait.isVisible}}<span class="threat-tag"><span class="tag-label">{{trait.translatedLabel}}</span></span>{{/if}}{{/each}}
+				</div>
+			</div>
+
+			<div class="opd-doc-col">
+				<h3 class="opd-doc-h">{{localize "OPD.sheet.skills"}}</h3>
+				<ul class="opd-doc-skills">
+					{{#each system.skills as |skill key|}}
+						<li class="skill-box {{#if skill.degree.label}}{{#unless (eq skill.degree.label 'untrained')}}trained{{/unless}}{{/if}}">
+							{{#if (eq key "freeSkill")}}
+								<input class="opd-free" type="text" name="system.skills.{{key}}.name" value="{{skill.name}}" placeholder="{{localize 'op.skill.freeSkill'}}" />
+								<i class="fas fa-dice rollable pointer" data-action="onRollSkillCheck" data-key="{{key}}" data-roll="{{skill.formula}}" data-label="{{skill.label}}"></i>
+							{{else}}
+								<label class="skill-label rollable pointer" data-action="onRollSkillCheck" data-key="{{key}}" data-label="{{skill.label}}" data-rollType="skill">
+									{{skill.label}} <span>({{lookup skill.attr 0}})</span>
+								</label>
+							{{/if}}
+							<span class="opd-leader" aria-hidden="true"></span>
+							<select name="system.skills.{{key}}.degree.label" data-dtype="String">{{selectOptions @root.optionDegreeThreat selected=skill.degree.label localize=true}}</select>
+							<input type="number" name="system.skills.{{key}}.degree.override" value="{{skill.degree.override}}" placeholder="{{numberFormat skill.degree.value decimals=0 sign=true}}" title="{{localize 'op.skillDegreeOverrideTitle'}}" />
+						</li>
+					{{/each}}
+				</ul>
+			</div>
+		</div>
+	</section>
+</section>

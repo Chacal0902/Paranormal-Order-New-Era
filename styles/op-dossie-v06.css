@@ -1,0 +1,598 @@
+/* Ordem Paranormal: Dossiê v0.6 — fichas como documentos da Ordo.
+   Ficha de Agente (papel envelhecido), Dossiê de Criatura (papel escuro manchado),
+   Registro de Indivíduo e de Aliado. Texturas próprias em art/ (geradas por tools/gen-paper.py).
+   O pacote privado op-dossie-arquivos troca as texturas por arte (classe body.opd-art). */
+
+@font-face { font-family: "OPD Elite"; src: url("../fonts/SpecialElite-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "OPD Courier"; src: url("../fonts/CourierPrime-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "OPD Courier"; src: url("../fonts/CourierPrime-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+.application.opd-paper,
+.application.opd-creature {
+  --doc-type: "OPD Elite", "OPD Courier", "Courier New", monospace;
+  --doc-mono: "OPD Courier", "Courier New", monospace;
+  --doc-title: "Libre Baskerville", "Warnock Pro", Georgia, serif;
+  --doc-stamp: #a3161f;
+  --doc-el: #7a6a55;
+  --doc-input: #1d2a55;
+}
+.application.opd-creature { --doc-input: #f4ead9; }
+.application.opd-creature.opd-mode-ally { --doc-input: #1d2a55; }
+/* O tema claro do sistema força a cor dos campos com !important; aqui voltamos à "tinta" da ficha. */
+.system-ordemparanormal .application.opd-paper input,
+.system-ordemparanormal .application.opd-paper select,
+.system-ordemparanormal .application.opd-creature input,
+.system-ordemparanormal .application.opd-creature select,
+.application.opd-paper input, .application.opd-paper select,
+.application.opd-creature input, .application.opd-creature select { color: var(--doc-input) !important; }
+.application[data-opd-element="blood"] { --doc-el: #b3121f; }
+.application[data-opd-element="death"] { --doc-el: #6b6b6b; }
+.application[data-opd-element="knowledge"] { --doc-el: #c99a06; }
+.application[data-opd-element="energy"] { --doc-el: #8a2be2; }
+.application[data-opd-element="fear"] { --doc-el: #d9d4c7; }
+
+/* =====================================================================
+   FICHA DE AGENTE — papel
+   ===================================================================== */
+.application.opd.opd-paper {
+  --opd-bg: #e9dcc0;
+  --opd-bg2: #e2d3b2;
+  --opd-panel: rgba(120, 88, 40, 0.07);
+  --opd-line: rgba(70, 48, 22, 0.32);
+  --opd-ink: #2b2219;
+  --opd-muted: #6f5e49;
+  --opd-red: #a3161f;
+  --opd-red-dark: #6e0d14;
+  --opd-pv: #a3161f;
+  --opd-san: #23468c;
+  --opd-pe: #9a6512;
+  --opd-pd: #6a2c9e;
+  --opd-mono: var(--doc-mono);
+  --opd-serif: var(--doc-title);
+  --opd-sans: var(--doc-mono);
+  color: var(--opd-ink);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+}
+.application.opd.opd-paper .window-header {
+  background: linear-gradient(180deg, #c9a66b, #b38d52);
+  color: #3b2a14;
+  border-bottom: 1px solid #8a6a38;
+  font-family: var(--doc-type);
+  letter-spacing: 1px;
+}
+.application.opd.opd-paper .window-header .header-control,
+.application.opd.opd-paper .window-header button { color: #3b2a14; }
+.application.opd.opd-paper .window-content {
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(92, 60, 20, 0.28) 100%),
+    url("../art/paper-agent.webp") 0 0 / 512px repeat,
+    #e9dcc0;
+  color: var(--opd-ink);
+}
+.application.opd.opd-paper input,
+.application.opd.opd-paper select {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dotted rgba(70, 48, 22, 0.55);
+  border-radius: 0;
+  color: #1d2a55; /* "tinta azul" de quem preencheu a ficha */
+  font-family: var(--doc-mono);
+}
+.application.opd.opd-paper input:focus,
+.application.opd.opd-paper select:focus { box-shadow: none; border-bottom: 1px solid var(--opd-red); background: rgba(255, 255, 255, 0.25); }
+.application.opd.opd-paper select option { background: #efe4cb; color: #2b2219; }
+.application.opd.opd-paper a:hover { text-shadow: none; color: var(--opd-red); }
+
+/* Topo do documento */
+.opd-doc-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: 70px 1fr 170px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 8px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid currentColor;
+  box-shadow: 0 3px 0 -2px currentColor;
+}
+.opd-doc-title { text-align: center; line-height: 1.15; }
+.opd-doc-title h1 {
+  margin: 2px 0;
+  border: none;
+  font-family: var(--doc-title);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+}
+.opd-doc-title small { display: block; font-family: var(--doc-type); font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; opacity: 0.75; }
+.opd-doc-logo {
+  width: 62px; height: 62px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%232b2219' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M8 12 H92 L50 92 Z'/%3E%3Ccircle cx='50' cy='42' r='13' stroke-width='3.5'/%3E%3Cpath d='M33 42 Q50 22 67 42 Q50 62 33 42 Z' stroke-width='3'/%3E%3C/g%3E%3Ccircle cx='50' cy='42' r='5' fill='%232b2219'/%3E%3C/svg%3E");
+  opacity: 0.85;
+}
+.opd-doc-stamp-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.opd-doc-stamp {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 3px double var(--doc-stamp);
+  color: var(--doc-stamp);
+  font-family: var(--doc-type);
+  font-size: 19px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+  opacity: 0.82;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='120' height='40' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='120' height='40' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Cabeçalho do agente */
+.opd-paper .opd-header { background: none; border-bottom: none; padding: 12px 18px 6px; }
+.opd-paper .opd-header-grid { grid-template-columns: 136px 1fr 112px; gap: 16px; }
+.opd-paper .opd-portrait {
+  width: 132px; height: 160px;
+  padding: 7px 7px 22px;
+  background: #f6f1e6;
+  border: none;
+  box-shadow: 0 4px 10px rgba(40, 25, 5, 0.45);
+  transform: rotate(-2.5deg);
+  overflow: visible;
+}
+.opd-paper .opd-portrait img { filter: sepia(0.35) contrast(1.05) saturate(0.7); background: #222; }
+.opd-photo-label {
+  position: absolute; left: 0; right: 0; bottom: 4px;
+  text-align: center; font-family: var(--doc-type); font-size: 9px; letter-spacing: 1px; color: #6f5e49; text-transform: uppercase;
+}
+.opd-clip {
+  position: absolute; z-index: 2; top: -16px; right: 18px; width: 22px; height: 62px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 66'%3E%3Cpath d='M7 20 V52 a5 5 0 0 0 10 0 V10 a8 8 0 0 0 -16 0 V50' fill='none' stroke='%23626b73' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M7 20 V52 a5 5 0 0 0 10 0 V10 a8 8 0 0 0 -16 0 V50' fill='none' stroke='%23d7dde2' stroke-width='1' stroke-linecap='round' transform='translate(-0.6 -0.6)'/%3E%3C/svg%3E");
+  filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35));
+  transform: rotate(6deg);
+  pointer-events: none;
+}
+.opd-paper .opd-portrait-alert { font-family: var(--doc-type); border-radius: 0; }
+.opd-field-label, .opd-form label, .opd-row > label {
+  display: block; font-family: var(--doc-title); font-style: italic; font-size: 12px; color: var(--opd-muted);
+}
+.application.opd.opd-paper .opd-name {
+  font-family: var(--doc-type); font-size: 25px; height: 34px; color: #1d2a55;
+  border-bottom: 1px solid rgba(70, 48, 22, 0.6);
+}
+.opd-paper .opd-details { margin: 6px 0 10px; gap: 4px 12px; }
+.opd-paper .opd-pill { background: none; border: none; border-bottom: 1px dotted var(--opd-line); border-radius: 0; padding: 0 2px 1px; font-family: var(--doc-mono); color: #1d2a55; }
+.opd-paper .opd-pill.item::before { content: attr(data-label) ":"; font-family: var(--doc-title); font-style: italic; color: var(--opd-muted); font-size: 11px; margin-right: 2px; }
+.opd-paper .opd-pill img { width: 18px; height: 18px; filter: sepia(0.6); }
+.opd-paper .opd-pill.empty { color: var(--opd-muted); font-style: italic; }
+
+/* PV / SAN / PE como caixas preenchidas à mão */
+.opd-paper .opd-res {
+  background: rgba(255, 250, 238, 0.35);
+  border: 1px solid var(--opd-line);
+  border-left: 4px solid var(--c);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+.opd-paper .opd-res-label { font-family: var(--doc-type); font-size: 15px; letter-spacing: 2px; }
+.application.opd.opd-paper .opd-res-values input { border: none; color: var(--opd-ink); font-family: var(--doc-type); font-size: 18px; }
+.application.opd.opd-paper .opd-res-values input:last-child { color: var(--opd-muted); font-size: 14px; }
+.opd-paper .opd-res-bar { height: 7px; background: rgba(70, 48, 22, 0.12); border-radius: 0; border: 1px solid rgba(70, 48, 22, 0.25); }
+.opd-paper .opd-res-bar .fill {
+  box-shadow: none;
+  background: repeating-linear-gradient(-55deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 70%, transparent) 3px 5px);
+}
+.opd-paper .opd-res-buttons a { color: #fff; border-radius: 0; }
+.opd-paper .opd-effort { font-family: var(--doc-mono); }
+.opd-paper .opd-effort-bar { background: linear-gradient(90deg, var(--opd-red) var(--pct), rgba(154, 101, 18, 0.25) var(--pct)); }
+
+/* NEX como carimbo circular */
+.opd-paper .opd-nex-ring {
+  background: none;
+  border: 3px double var(--opd-red);
+  box-shadow: inset 0 0 0 5px transparent, inset 0 0 0 6px color-mix(in srgb, var(--opd-red) 45%, transparent);
+  transform: rotate(8deg);
+}
+.opd-paper .opd-nex-ring::before { display: none; }
+.opd-paper .opd-nex-ring::after {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%;
+  background: conic-gradient(color-mix(in srgb, var(--opd-red) 22%, transparent) var(--pct), transparent 0);
+}
+.opd-paper .opd-nex-ring label, .opd-paper .opd-nex-ring .pct { color: var(--opd-red); font-family: var(--doc-type); }
+.application.opd.opd-paper .opd-nex-ring input { color: var(--opd-red); font-family: var(--doc-type); border: none; }
+.opd-paper .opd-header-actions a { background: rgba(255, 250, 238, 0.4); border: 1px solid var(--opd-line); border-radius: 2px; color: var(--opd-ink); }
+
+/* Linha de estatísticas como campos de formulário */
+.opd-paper .opd-stats { gap: 0; border: 1px solid var(--opd-line); margin-top: 12px; }
+.opd-paper .opd-stat { background: none; border: none; border-right: 1px solid var(--opd-line); border-radius: 0; }
+.opd-paper .opd-stat:last-child { border-right: none; }
+.opd-paper .opd-stat i { color: var(--opd-muted); }
+.opd-paper .opd-stat .v { font-family: var(--doc-type); font-size: 18px; color: #1d2a55; }
+.opd-paper .opd-stat .l { font-family: var(--doc-title); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 11px; }
+.opd-paper .opd-bank, .opd-paper .opd-cond-chip { background: rgba(255, 250, 238, 0.45); border-radius: 2px; color: var(--opd-ink); }
+
+/* Abas como orelhas de pasta */
+.opd-paper .opd-tabs {
+  background: none;
+  border-bottom: 2px solid #8a6a38;
+  padding: 6px 14px 0;
+  gap: 3px;
+}
+.opd-paper .opd-tab {
+  background: linear-gradient(180deg, #d9bd86, #c8a467);
+  color: #4a3518;
+  border: 1px solid #8a6a38;
+  border-bottom: none;
+  border-radius: 7px 7px 0 0;
+  padding: 6px 11px 5px;
+  font-family: var(--doc-type);
+  letter-spacing: 1px;
+  font-size: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.opd-paper .opd-tab.active { background: linear-gradient(180deg, #f1e4c6, #e9dcc0); color: #2b2219; border-bottom-color: transparent; margin-bottom: -2px; padding-bottom: 7px; }
+.application.opd.opd-paper .opd-tab:hover { color: #000; filter: brightness(1.05); }
+
+/* Corpo das abas */
+.opd-paper .opd-section-title { font-family: var(--doc-title); font-style: italic; font-weight: 400; font-size: 16px; border-bottom: 1px solid var(--opd-line); }
+.opd-paper .opd-section-title i { color: var(--opd-muted); }
+.opd-paper .opd-sub-title { font-family: var(--doc-type); }
+.opd-paper .opd-sigil circle { stroke: rgba(70, 48, 22, 0.55); }
+.opd-paper .opd-sigil circle.inner { stroke: rgba(70, 48, 22, 0.3); }
+.opd-paper .opd-sigil polygon { fill: rgba(163, 22, 31, 0.05); stroke: rgba(163, 22, 31, 0.7); }
+.application.opd.opd-paper .opd-attr input {
+  background: radial-gradient(circle at 40% 35%, #fbf5e6, #e6d6b3);
+  border: 2px solid #3b2a14;
+  box-shadow: 0 2px 4px rgba(40, 25, 5, 0.35);
+  color: #2b2219;
+  font-family: var(--doc-type);
+  border-bottom: 2px solid #3b2a14;
+  border-radius: 50%;
+}
+.application.opd.opd-paper .opd-attr-label { background: #3b2a14; color: #f1e4c6; font-family: var(--doc-type); border-radius: 0; }
+.application.opd.opd-paper .opd-attr-label:hover { background: var(--opd-red); color: #fff; }
+.opd-paper .opd-skill { border-bottom: 1px dotted rgba(70, 48, 22, 0.35); font-family: var(--doc-mono); }
+.opd-paper .opd-skill:hover { background: rgba(163, 22, 31, 0.06); }
+.application.opd.opd-paper .opd-degree { background: transparent; border: 1px solid var(--opd-line); color: var(--opd-muted); border-radius: 2px; }
+.application.opd.opd-paper .degree-trained .opd-degree { background: transparent; border: 2px solid #2f6b3d; color: #2f6b3d; }
+.application.opd.opd-paper .degree-veteran .opd-degree { background: transparent; border: 2px solid #23468c; color: #23468c; }
+.application.opd.opd-paper .degree-expert .opd-degree { background: transparent; border: 2px solid var(--opd-red); color: var(--opd-red); }
+.opd-paper .opd-skill-total { font-family: var(--doc-type); color: #1d2a55; }
+.opd-paper .opd-skill-attr small { color: var(--opd-pe); }
+.opd-paper .opd-big-stat,
+.opd-paper .opd-weapon,
+.opd-paper .opd-card,
+.opd-paper .opd-patent { background: rgba(255, 250, 238, 0.38); border: 1px solid var(--opd-line); border-radius: 2px; }
+.opd-paper .opd-big-stat .v { font-family: var(--doc-type); color: #1d2a55; }
+.opd-paper .opd-item { background: rgba(255, 250, 238, 0.25); border-radius: 2px; border-bottom: 1px dotted var(--opd-line); }
+.opd-paper .opd-item-desc { background: rgba(255, 250, 238, 0.5); }
+.opd-paper .tag { background: rgba(70, 48, 22, 0.08); color: var(--opd-muted); border: 1px solid rgba(70, 48, 22, 0.18); border-radius: 2px; }
+.opd-paper .tag.dmg { background: rgba(163, 22, 31, 0.1); color: #7a0f16; border-color: rgba(163, 22, 31, 0.3); }
+.opd-paper .tag.def { background: rgba(35, 70, 140, 0.1); color: #1d3a73; border-color: rgba(35, 70, 140, 0.3); }
+.opd-paper .tag.form { background: rgba(154, 101, 18, 0.1); color: #6e480c; }
+.opd-paper .opd-btn { background: rgba(255, 250, 238, 0.55); border: 1px solid #3b2a14; color: #2b2219; border-radius: 2px; font-family: var(--doc-type); }
+.opd-paper .opd-btn.red { background: var(--opd-red); color: #fff3e8; border-color: #6e0d14; }
+.opd-paper .opd-load-bar { background: rgba(70, 48, 22, 0.1); }
+.opd-paper .opd-ritual { background: linear-gradient(90deg, color-mix(in srgb, var(--el) 14%, transparent), rgba(255, 250, 238, 0.35) 40%); }
+.application.opd.opd-paper .effects .effects-section { background: rgba(255, 250, 238, 0.35); }
+.application.opd.opd-paper .effects .effects-header { background: rgba(70, 48, 22, 0.12); }
+.opd-paper .opd-hint, .opd-paper .opd-empty { font-family: var(--doc-title); font-style: italic; }
+.opd-paper .opd-add, .opd-paper .opd-filter { border-radius: 2px; }
+
+/* Biografia do sistema dentro do papel */
+.application.opd.opd-paper .window-content > .tab.biography,
+.application.opd.opd-paper .window-content > .tab[data-tab="biography"] { color: var(--opd-ink); }
+.application.opd.opd-paper .tab[data-tab="biography"] .editor,
+.application.opd.opd-paper .tab[data-tab="biography"] prose-mirror { background: rgba(255, 250, 238, 0.35); color: var(--opd-ink); font-family: var(--doc-mono); }
+.application.opd.opd-paper .tab[data-tab="biography"] h1,
+.application.opd.opd-paper .tab[data-tab="biography"] h2,
+.application.opd.opd-paper .tab[data-tab="biography"] h3,
+.application.opd.opd-paper .tab[data-tab="biography"] label { font-family: var(--doc-title); font-style: italic; color: var(--opd-ink); border-color: var(--opd-line); }
+
+/* Selos que outros recursos colocam na ficha */
+.opd-paper .opd-stress-badge { border-radius: 2px; }
+
+/* =====================================================================
+   DOSSIÊ DE CRIATURA / INDIVÍDUO / ALIADO
+   ===================================================================== */
+.application.opd-creature {
+  --ink: #e9dccb;
+  --muted: #b39f88;
+  --line: rgba(233, 220, 203, 0.22);
+  --field: rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+}
+.application.opd-creature .window-header {
+  background: linear-gradient(90deg, #120807, #3b0d0f 55%, #120807);
+  color: #e9dccb;
+  border-bottom: 1px solid #5a1216;
+  font-family: var(--doc-type);
+  letter-spacing: 1px;
+}
+.application.opd-creature .window-content {
+  padding: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 85% 18%, color-mix(in srgb, var(--doc-el) 30%, transparent), transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(120, 10, 12, 0.35), transparent 30%),
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.55) 100%),
+    url("../art/paper-creature.webp") 0 0 / 512px repeat,
+    #2a1d17;
+}
+.application.opd-creature .window-content > * { position: relative; }
+.application.opd-creature input,
+.application.opd-creature select {
+  background: var(--field);
+  border: none;
+  border-bottom: 1px dotted rgba(233, 220, 203, 0.45);
+  border-radius: 0;
+  color: #f4ead9;
+  font-family: var(--doc-mono);
+}
+.application.opd-creature select option { background: #2a1d17; color: #f4ead9; }
+.application.opd-creature input:focus,
+.application.opd-creature select:focus { outline: none; box-shadow: none; border-bottom: 1px solid var(--doc-stamp); }
+.opd-creature .opd-doc { padding: 12px 16px 6px; gap: 0; overflow: visible; }
+.opd-creature .opd-doc-top { border-color: rgba(233, 220, 203, 0.55); color: var(--ink); }
+.opd-creature .opd-doc-logo { filter: invert(0.9); }
+.opd-creature .opd-doc-stamp { color: #d12a35; border-color: #d12a35; mix-blend-mode: screen; }
+.opd-doc-mode {
+  font-family: var(--doc-type); font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 1px 8px; border: 1px dashed var(--line); color: var(--muted); cursor: pointer;
+}
+.opd-doc-mode:hover { color: var(--ink); border-color: var(--ink); }
+
+/* Marca d'água do elemento (símbolo próprio simples; o pacote de arte troca pelos sigilos) */
+.opd-doc-watermark {
+  position: absolute; z-index: 0; right: -40px; top: 90px; width: 380px; height: 380px;
+  pointer-events: none; opacity: 0.13;
+  background-color: var(--doc-el);
+  -webkit-mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Ccircle cx='50' cy='50' r='38' stroke-dasharray='3 4'/%3E%3Cpath d='M50 8 L86 72 H14 Z'/%3E%3Cpath d='M50 92 L14 28 H86 Z'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Ccircle cx='50' cy='50' r='38' stroke-dasharray='3 4'/%3E%3Cpath d='M50 8 L86 72 H14 Z'/%3E%3Cpath d='M50 92 L14 28 H86 Z'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+.opd-doc > :not(.opd-doc-watermark) { position: relative; z-index: 1; }
+
+/* Identificação */
+.opd-doc-ident {
+  display: grid !important;
+  grid-template-columns: 170px 1fr 120px;
+  gap: 16px;
+  align-items: start;
+  background: none !important;
+  border: none !important;
+  padding: 4px 0 10px;
+}
+.opd-evidence {
+  position: relative; margin: 6px 0 0; padding: 8px 8px 26px;
+  background: #e8e0d0; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+  transform: rotate(-3deg);
+}
+.opd-evidence img.threat-profile-img {
+  display: block; width: 154px; height: 170px; object-fit: cover; border: none; margin: 0; max-width: none; max-height: none; flex: none;
+  filter: grayscale(0.35) contrast(1.15) sepia(0.25);
+  background: #111;
+  cursor: pointer;
+}
+.opd-evidence figcaption {
+  position: absolute; left: 0; right: 0; bottom: 5px; text-align: center;
+  font-family: var(--doc-type); font-size: 10px; letter-spacing: 1px; color: #5b4c3c; text-transform: uppercase;
+}
+.opd-tape {
+  position: absolute; z-index: 2; width: 70px; height: 20px;
+  background: rgba(214, 205, 170, 0.62);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent 0);
+}
+.opd-tape.tl { top: -7px; left: -18px; transform: rotate(-38deg); }
+.opd-tape.br { bottom: -2px; right: -20px; transform: rotate(-35deg); }
+
+.opd-creature .opd-form { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.opd-creature .opd-row > label,
+.opd-creature .opd-doc-h,
+.opd-creature .opd-threat-level label { color: var(--muted); }
+.application.opd-creature .opd-row input.opd-name {
+  width: 100%; height: 34px; font-family: var(--doc-type); font-size: 24px; background: transparent; color: #fff5e6;
+  border-bottom: 1px solid rgba(233, 220, 203, 0.6);
+}
+.opd-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.opd-row-grid .opd-row { display: grid; grid-template-columns: 1fr; position: relative; }
+.application.opd-creature .opd-row-grid select,
+.application.opd-creature .opd-row-grid input { width: 100%; height: 24px; font-size: 13px; }
+.opd-row .unit { position: absolute; right: 4px; bottom: 3px; font-size: 11px; color: var(--muted); }
+
+.opd-vitals { display: grid; grid-template-columns: 1fr 110px; gap: 10px; margin-top: 4px; }
+.opd-vital { border: 1px solid var(--line); background: rgba(0, 0, 0, 0.25); padding: 4px 8px 6px; }
+.opd-vital label { font-family: var(--doc-type); font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+.opd-vital-values { display: flex; align-items: baseline; gap: 4px; }
+.application.opd-creature .opd-vital input { width: 64px; height: 28px; font-size: 22px; text-align: center; background: transparent; border: none; font-family: var(--doc-type); }
+.application.opd-creature .opd-vital-values input:last-child { font-size: 15px; color: var(--muted); }
+.opd-vital-def { text-align: center; }
+.application.opd-creature .opd-vital-def input { width: 100%; }
+.opd-vital-bar { height: 8px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(233, 220, 203, 0.18); overflow: hidden; }
+.opd-vital-bar .fill {
+  height: 100%; width: var(--pct);
+  background: linear-gradient(90deg, #5a0a0e, #c0182f);
+  transition: width 0.3s;
+}
+.opd-vital-hp.low .opd-vital-bar .fill { animation: opd-pulse 1.6s ease-in-out infinite; }
+
+/* Nível de ameaça (VD) */
+.opd-threat-level {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+  border: 2px solid color-mix(in srgb, var(--doc-el) 70%, #000); padding: 6px 4px; background: rgba(0, 0, 0, 0.3);
+  transform: rotate(2deg);
+}
+.opd-threat-level label { font-family: var(--doc-title); font-style: italic; font-size: 11px; }
+.application.opd-creature .opd-threat-level input { width: 90px; height: 40px; font-size: 32px; text-align: center; border: none; background: transparent; font-family: var(--doc-type); color: #fff; }
+.opd-threat-meter { display: flex; gap: 3px; }
+.opd-threat-meter i { width: 14px; height: 9px; border: 1px solid rgba(233, 220, 203, 0.4); transform: skewX(-15deg); }
+.opd-threat-meter i.on { background: #c0182f; border-color: #ff5a66; box-shadow: 0 0 6px rgba(192, 24, 47, 0.7); }
+.opd-threat-level small { font-family: var(--doc-type); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+/* Corpo */
+.opd-doc-body { padding: 0; background: none !important; }
+.opd-doc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.opd-doc-col { min-width: 0; }
+.opd-doc-h {
+  margin: 10px 0 5px; padding-bottom: 2px; border-bottom: 1px solid var(--line);
+  font-family: var(--doc-title); font-style: italic; font-weight: 400; font-size: 14px;
+}
+.opd-doc-h a { color: inherit; }
+.opd-presence {
+  position: relative; padding: 6px 10px 8px; margin-top: 6px;
+  border: 1px solid #7a1219;
+  background:
+    repeating-linear-gradient(-45deg, rgba(192, 24, 47, 0.16) 0 8px, transparent 8px 16px),
+    rgba(0, 0, 0, 0.3);
+}
+.opd-presence h3 { margin: 0 0 4px; border: none; font-family: var(--doc-type); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #ff9aa2; }
+.opd-presence-stats { display: grid; grid-template-columns: 70px 1fr; gap: 10px; }
+.opd-presence-stats label { font-size: 11px; color: var(--muted); }
+.application.opd-creature .opd-presence input { width: 100%; height: 28px; font-size: 18px; text-align: center; font-family: var(--doc-type); }
+.opd-doc-attrs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.opd-doc-attr { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.25); padding: 3px 0 4px; }
+.opd-doc-attr label { font-family: var(--doc-type); letter-spacing: 2px; font-size: 12px; color: var(--muted); }
+.opd-doc-attr label:hover { color: #fff; text-shadow: 0 0 6px var(--doc-el); }
+.application.opd-creature .opd-doc-attr input { width: 44px; height: 30px; font-size: 22px; text-align: center; border: none; background: transparent; font-family: var(--doc-type); }
+.opd-doc-tags { display: flex; flex-wrap: wrap; gap: 5px; min-height: 22px; }
+.opd-doc-tags .threat-tag {
+  display: inline-flex; gap: 4px; align-items: center; padding: 1px 7px;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, 0.3); color: var(--ink);
+  font-family: var(--doc-mono); font-size: 12px; transform: rotate(-1deg);
+}
+.opd-doc-tags .threat-tag.immune { border-color: #8fb8ff; color: #cfe0ff; }
+.opd-doc-tags .threat-tag.vulnerable { border-color: #ff6b75; color: #ffc9cd; }
+.opd-doc-skills { list-style: none; margin: 0; padding: 0; }
+.opd-doc-skills li {
+  display: grid; grid-template-columns: auto 1fr 92px 44px; align-items: center; gap: 6px;
+  padding: 2px 0; border-bottom: 1px dotted rgba(233, 220, 203, 0.18); font-family: var(--doc-mono); font-size: 13px;
+}
+.opd-doc-skills li.trained .skill-label { color: #fff; font-weight: 700; }
+.opd-doc-skills .skill-label { cursor: pointer; white-space: nowrap; }
+.opd-doc-skills .skill-label span { color: var(--muted); font-size: 11px; font-weight: 400; }
+.opd-doc-skills .skill-label:hover { color: #fff; text-shadow: 0 0 6px var(--doc-el); }
+.opd-leader { border-bottom: 1px dotted rgba(233, 220, 203, 0.3); height: 0; align-self: end; margin-bottom: 6px; }
+.application.opd-creature .opd-doc-skills select,
+.application.opd-creature .opd-doc-skills input { height: 22px; font-size: 12px; }
+.application.opd-creature .opd-doc-skills input[type="number"] { text-align: center; }
+.application.opd-creature .opd-doc-skills .opd-free { width: 140px; }
+
+/* Abas e listas do sistema dentro do dossiê */
+.application.opd-creature nav.tabs,
+.application.opd-creature .window-content > nav {
+  display: flex; gap: 3px; padding: 6px 14px 0; margin: 4px 0 0;
+  background: none; border: none; border-bottom: 2px solid #5a1216;
+}
+.application.opd-creature nav.tabs > a,
+.application.opd-creature nav.tabs .item {
+  padding: 5px 12px 4px; border: 1px solid #5a1216; border-bottom: none; border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #3a1714, #241210); color: var(--muted);
+  font-family: var(--doc-type); letter-spacing: 1px; text-transform: uppercase; font-size: 12px;
+}
+.application.opd-creature nav.tabs > a.active,
+.application.opd-creature nav.tabs .item.active { background: linear-gradient(180deg, #5a1a17, #3b1210); color: #fff; text-shadow: none; }
+.application.opd-creature .window-content > .tab { padding: 10px 16px; color: var(--ink); }
+.application.opd-creature .window-content > .tab :is(h3, h4, label, .item-name) { color: var(--ink); }
+.application.opd-creature .window-content > .tab :is(.item, li.item, .attack-item, .ability-item) {
+  border-color: var(--line);
+  background-color: rgba(0, 0, 0, 0.22);
+}
+.application.opd-creature .window-content > .tab :is(.items-header, .item-header, header) {
+  background: rgba(90, 18, 22, 0.45); color: var(--ink); border-color: #5a1216;
+}
+.application.opd-creature .window-content > .tab a { color: var(--ink); }
+.application.opd-creature .window-content > .tab a:hover { color: #fff; text-shadow: 0 0 6px var(--doc-el); }
+
+/* Painel do Bestiário dentro do dossiê */
+.opd-creature .opd-tp-slot .opd-threat-panel { margin: 0 0 4px; background: rgba(0, 0, 0, 0.35); border-color: var(--line); border-left-color: var(--doc-el); }
+
+/* Pessoa (procurado): papel mais claro e acinzentado sob a mesma estrutura */
+.application.opd-creature.opd-mode-person .window-content {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(rgba(30, 30, 34, 0.55), rgba(20, 20, 24, 0.65)),
+    url("../art/paper-agent.webp") 0 0 / 512px repeat,
+    #3a3a3e;
+}
+
+/* Aliado: papel claro esverdeado, tinta escura, carimbo verde */
+.application.opd-creature.opd-mode-ally {
+  --ink: #26302a;
+  --muted: #5d6b60;
+  --line: rgba(38, 48, 42, 0.28);
+  --field: transparent;
+  --doc-stamp: #2f6b3d;
+}
+.application.opd-creature.opd-mode-ally .window-header { background: linear-gradient(180deg, #a9b89a, #8fa080); color: #1d261f; border-bottom-color: #6d7d60; }
+.application.opd-creature.opd-mode-ally .window-content {
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(40, 60, 40, 0.25) 100%),
+    url("../art/paper-ally.webp") 0 0 / 512px repeat,
+    #e2e5d6;
+}
+.application.opd-creature.opd-mode-ally input,
+.application.opd-creature.opd-mode-ally select { color: #1d2a55; border-bottom-color: rgba(38, 48, 42, 0.45); }
+.application.opd-creature.opd-mode-ally select option { background: #e9ecdf; color: #1d261f; }
+.application.opd-creature.opd-mode-ally .opd-row input.opd-name { color: #1d2a55; border-bottom-color: rgba(38, 48, 42, 0.6); }
+.opd-creature.opd-mode-ally .opd-doc-logo { filter: none; }
+.opd-creature.opd-mode-ally .opd-doc-stamp { color: #2f6b3d; border-color: #2f6b3d; mix-blend-mode: multiply; }
+.opd-creature.opd-mode-ally :is(.opd-vital, .opd-doc-attr, .opd-threat-level, .opd-doc-tags .threat-tag) { background: rgba(255, 255, 255, 0.3); }
+.opd-creature.opd-mode-ally .opd-vital-bar { background: rgba(38, 48, 42, 0.12); }
+.opd-creature.opd-mode-ally .opd-vital-bar .fill { background: linear-gradient(90deg, #2f6b3d, #4f9a5f); }
+.opd-creature.opd-mode-ally .opd-threat-meter i.on { background: #2f6b3d; border-color: #2f6b3d; box-shadow: none; }
+.opd-creature.opd-mode-ally .opd-doc-watermark { opacity: 0.07; }
+.opd-creature.opd-mode-ally .opd-evidence { background: #fbfaf3; }
+.application.opd-creature.opd-mode-ally :is(.opd-vital input, .opd-threat-level input, .opd-doc-attr input) { color: #1d2a55; }
+.opd-creature.opd-mode-ally .opd-doc-skills li { border-bottom-color: rgba(38, 48, 42, 0.18); }
+.opd-creature.opd-mode-ally .opd-doc-skills li.trained .skill-label { color: #000; }
+.application.opd-creature.opd-mode-ally nav.tabs { border-bottom-color: #6d7d60; }
+.application.opd-creature.opd-mode-ally nav.tabs > a { background: linear-gradient(180deg, #b9c6aa, #a4b394); color: #2b3a2e; border-color: #6d7d60; }
+.application.opd-creature.opd-mode-ally nav.tabs > a.active { background: linear-gradient(180deg, #eef0e4, #e2e5d6); color: #1d261f; }
+.application.opd-creature.opd-mode-ally .window-content > .tab :is(.items-header, .item-header, header) { background: rgba(47, 107, 61, 0.15); border-color: #6d7d60; }
+.application.opd-creature.opd-mode-ally .window-content > .tab :is(.item, li.item) { background-color: rgba(255, 255, 255, 0.3); }
+
+/* Desligar texturas/animações (configuração "Efeitos visuais das fichas") */
+body.opd-nofx .application.opd-paper .window-content,
+body.opd-nofx .application.opd-creature .window-content { background-image: none; }
+body.opd-nofx .opd-vital-hp.low .opd-vital-bar .fill { animation: none; }
+
+/* ---------- Ajustes contra o CSS do sistema (tema claro, campos centralizados, abas sem margem) ---------- */
+.system-ordemparanormal form.application.opd.opd-paper section.window-content > .tab { padding: 12px 16px; }
+.system-ordemparanormal form.opd-paper section.window-content input.opd-name,
+.system-ordemparanormal form.opd-creature section.window-content input.opd-name,
+.system-ordemparanormal form.opd-creature section.window-content .opd-row-grid select,
+.system-ordemparanormal form.opd-creature section.window-content .opd-free { text-align: left; }
+.system-ordemparanormal form.application.sheet.opd-creature section.window-content > .tab { padding: 10px 16px; }
+.system-ordemparanormal .application.opd-creature nav.tabs { justify-content: flex-start; }
+.system-ordemparanormal .application.opd-creature nav.tabs > a,
+.system-ordemparanormal .application.opd-creature nav.tabs > a.active { flex: 0 0 auto; color: var(--muted); text-shadow: none; }
+.system-ordemparanormal .application.opd-creature nav.tabs > a.active { color: #fff; }
+.system-ordemparanormal .application.opd-creature.opd-mode-ally nav.tabs > a.active { color: #1d261f; }
+
+/* Listas de ataques, habilidades, enigmas e efeitos no dossiê escuro */
+.system-ordemparanormal .application.opd-creature .window-content > .tab :is(.inventory-list-header, .item-row-main, .item-name, .item-name-text, .col-prop, .col-name, .item-description, .inline-input, h3, h4, label, .effect-name, .enigma, p, li) {
+  color: var(--ink) !important;
+}
+.system-ordemparanormal .application.opd-creature .window-content > .tab .inventory-list-header {
+  background: rgba(90, 18, 22, 0.5) !important;
+  border: 1px solid #5a1216;
+  font-family: var(--doc-type);
+  letter-spacing: 1px;
+}
+.system-ordemparanormal .application.opd-creature.opd-mode-ally .window-content > .tab .inventory-list-header { background: rgba(47, 107, 61, 0.15) !important; border-color: #6d7d60; }
+.system-ordemparanormal .application.opd-creature .window-content > .tab :is(.item-row, .inventory-category, .item-description) {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+  border-color: var(--line) !important;
+}
+.system-ordemparanormal .application.opd-creature.opd-mode-ally .window-content > .tab :is(.item-row, .inventory-category, .item-description) { background-color: rgba(255, 255, 255, 0.35) !important; }
+.system-ordemparanormal .application.opd-creature .window-content > .tab .inventory-list-header i { color: var(--muted) !important; }
+.system-ordemparanormal .application.opd-creature .window-content > .tab .item-name { font-family: var(--doc-type); }
+.system-ordemparanormal .application.opd-creature nav.tabs > a { color: var(--muted) !important; }
+.system-ordemparanormal .application.opd-creature nav.tabs > a.active { color: #fff !important; }
+.system-ordemparanormal .application.opd-creature.opd-mode-ally nav.tabs > a { color: #2b3a2e !important; }
+.system-ordemparanormal .application.opd-creature.opd-mode-ally nav.tabs > a.active { color: #1d261f !important; }
+.opd-creature.opd-mode-ally .opd-doc-tags .threat-tag.immune { border-color: #23468c; color: #1d3a73; }
+.opd-creature.opd-mode-ally .opd-doc-tags .threat-tag.vulnerable { border-color: #a3161f; color: #7a0f16; }
+.opd-doc-skills li { grid-template-columns: auto 1fr 92px 50px; }

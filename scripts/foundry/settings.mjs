@@ -7,6 +7,8 @@ import { registerWorkflowSettings } from "./workflow.mjs";
 export function registerSettings() {
   const reg = (key, data) => game.settings.register(MODULE_ID, key, { scope: "world", config: true, ...data });
   reg("defaultSheet", { name: "OPD.settings.defaultSheet", hint: "OPD.settings.defaultSheetHint", type: Boolean, default: true, requiresReload: true });
+  reg("defaultThreatSheet", { name: "OPD.settings.defaultThreatSheet", hint: "OPD.settings.defaultThreatSheetHint", type: Boolean, default: true, requiresReload: true });
+  reg("sheetFx", { name: "OPD.settings.sheetFx", hint: "OPD.settings.sheetFxHint", type: Boolean, default: true, scope: "client" });
   reg("spendResources", { name: "OPD.settings.spend", hint: "OPD.settings.spendHint", type: Boolean, default: true });
   reg("effortLimit", {
     name: "OPD.settings.limit", hint: "OPD.settings.limitHint", type: String, default: "warn",

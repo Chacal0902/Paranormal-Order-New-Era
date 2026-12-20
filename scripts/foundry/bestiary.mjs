@@ -240,7 +240,8 @@ export function registerThreatPanel() {
       </div>`;
 		panel.querySelector("[data-opd-pp]")?.addEventListener("click", () => disturbingPresence(actor));
 		for (const b of panel.querySelectorAll("[data-opd-xskill]")) b.addEventListener("click", () => rollExtraSkill(actor, f.extraSkills[Number(b.dataset.opdXskill)]));
-		const content = root.querySelector(".window-content") ?? root;
-		content.prepend(panel);
+		const slot = root.querySelector(".opd-tp-slot");
+		if (slot) slot.replaceChildren(panel);
+		else (root.querySelector(".window-content") ?? root).prepend(panel);
 	});
 }
